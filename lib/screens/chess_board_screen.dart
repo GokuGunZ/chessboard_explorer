@@ -66,20 +66,8 @@ class _ChessBoardScreenState extends State<ChessBoardScreen>
       graphKey.currentState?.updateSelectedNode(currentNode.id);
       graphKey.currentState?.rebuildGraph();
 
-      // Carica UserData esistente
-      final userData = await loadUserData();
-
-      // Aggiorna il grafo globale
-      final updatedGraphData = userData.userGraphData.copyWith(
-        globalGraph: widget.graph,
-      );
-
-      // Per ora aggiorniamo solo il grafo globale, in futuro potremo aggiungere qui anche la logica
-      // di aggiornamento dell’Exploration corrente con le ultime mosse
-      userData.updateWith(userGraphData: updatedGraphData);
-
-      // Salva su Hive
-      await saveGraph(widget.userGraphData);
+      // widget.graph è il grafo globale di userGraphData
+      await saveUserGraphData(widget.userGraphData);
     } catch (e) {
       debugPrint("Errore applyMoveToGraph: $e");
     }

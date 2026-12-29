@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'dart:ui' as UI;
 import 'package:flutter_chess_board/flutter_chess_board.dart';
 
-import 'package:chessboard_explorer/models/chess_graph.dart';
 import 'package:chessboard_explorer/models/position_node.dart';
 import 'package:chessboard_explorer/screens/chess_graph_screen.dart';
 import 'package:chessboard_explorer/helper/graph_helper.dart';
@@ -89,15 +88,12 @@ class _ExplorationScreenState extends State<ExplorationScreen>
       );
 
       // Aggiorna il grafo globale fondendo le mosse dell'esplorazione
-      final mergedGlobalGraph = mergeGraphs(
-        widget.userGraphData.globalGraph,
-        widget.exploration.graph,
-      );
-      mergedGlobalGraph.updateLastPosition(newNodeId);
+      final globalGraph = widget.userGraphData.globalGraph;
+      mergeGraphInto(globalGraph, widget.exploration.graph);
+      globalGraph.updateLastPosition(newNodeId);
 
-      // Crea nuovo UserGraphData aggiornato
+      // Aggiorna l'esplorazione nei dati condivisi
       widget.userGraphData.updateWith(
-        globalGraph: mergedGlobalGraph,
         explorations: [
           ...widget.userGraphData.explorations.where(
             (e) => e.id != widget.exploration.id,
@@ -191,41 +187,5 @@ class _ExplorationScreenState extends State<ExplorationScreen>
         ),
       ),
     );
-  }
-
-  // Funzione helper per fondere due grafi
-  ChessGraph mergeGraphs(ChessGraph global, ChessGraph exploration) {
-    final mergedNodes = Map<String, PositionNode>.from(global.nodes);
-
-    exploration.nodes.forEach((id, node) {
-      if (!mergedNodes.containsKey(id)) {
-        mergedNodes[id] = node;
-      } else {
-        final existing = mergedNodes[id]!;
-        mergedNodes[id] = PositionNode(
-          id: existing.id,
-          fen: existing.fen,
-          depth: existing.depth,
-          incomingEdges: [
-            ...existing.incomingEdges,
-            ...node.incomingEdges.where(
-              (e) => !existing.incomingEdges.any(
-                (ex) => ex.toNodeId == e.toNodeId,
-              ),
-            ),
-          ],
-          outgoingEdges: [
-            ...existing.outgoingEdges,
-            ...node.outgoingEdges.where(
-              (e) => !existing.outgoingEdges.any(
-                (ex) => ex.toNodeId == e.toNodeId,
-              ),
-            ),
-          ],
-        );
-      }
-    });
-
-    return ChessGraph(nodes: mergedNodes, rootNodeId: global.rootNodeId);
   }
 }
