@@ -1,3 +1,4 @@
+import 'package:chessboard_explorer/helper/graph_helper.dart';
 import 'package:chessboard_explorer/models/chess_graph.dart';
 import 'package:chessboard_explorer/models/exploration.dart';
 import 'package:chessboard_explorer/models/position_node.dart';
@@ -43,8 +44,37 @@ Future<UserData> loadUserData() async {
 /// ----------------------
 
 Future<UserGraphData> loadUserGraphData() async {
+  await _migrateLegacyGraph();
   final userData = await loadUserData();
   return userData.userGraphData;
+}
+
+/// Porta in 'userData' i dati del vecchio archivio 'userGraph', una volta sola.
+/// L'originale resta in 'graph_backup'; se non è leggibile non viene toccato.
+Future<void> _migrateLegacyGraph() async {
+  final legacyBox = Hive.box('userGraph');
+  final legacy = await loadGraph();
+  if (legacy == null) return;
+
+  final box = await Hive.openBox<UserData>('userData');
+  final current = box.get('global');
+  if (current == null) {
+    await saveUserData(
+      UserData(userGraphData: legacy, preferredExplorations: []),
+    );
+  } else {
+    // Le esplorazioni valide sono quelle di 'userData': quelle presenti solo
+    // nel vecchio archivio erano state eliminate dall'utente.
+    final graph = current.userGraphData.globalGraph;
+    mergeGraphInto(graph, legacy.globalGraph);
+    graph.updateLastPosition(
+      legacy.globalGraph.lastVisitedNodeId ?? legacy.globalGraph.rootNodeId,
+    );
+    await saveUserData(current);
+  }
+
+  await legacyBox.put('graph_backup', legacyBox.get('graph'));
+  await legacyBox.delete('graph');
 }
 
 Future<List<String>> loadPreferredExplorations() async {
@@ -81,15 +111,12 @@ Future<List<Exploration>> loadExplorations() async {
   return userData.userGraphData.explorations;
 }
 
-Future<void> deleteExploration(String id) async {
-  final userData = await loadUserData();
-  final updatedGraph = userData.userGraphData.copyWith(
-    explorations: userData.userGraphData.explorations
-        .where((e) => e.id != id)
-        .toList(),
+/// Elimina da [data], la copia in memoria condivisa dalle schermate, e salva.
+Future<void> deleteExploration(UserGraphData data, String id) async {
+  data.updateWith(
+    explorations: data.explorations.where((e) => e.id != id).toList(),
   );
-  final updated = userData.copyWith(userGraph: updatedGraph);
-  await saveUserData(updated);
+  await saveUserGraphData(data);
 }
 
 Future<void> toggleFavoriteExploration(String id) async {

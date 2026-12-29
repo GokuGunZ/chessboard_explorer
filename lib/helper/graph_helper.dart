@@ -104,19 +104,43 @@ String getSan(ch.Move move) {
   return "$pieceLetter$capture$to$promotion";
 }
 
-/// Salva UserGraph su Hive (json string)
-Future<void> saveGraph(UserGraphData userGraph) async {
-  final box = Hive.box('userGraph'); // usa box già aperto
-  final jsonString = jsonEncode(userGraph.toJson());
-  await box.put('graph', jsonString);
-  print("💾 Grafo salvato con ${userGraph.globalGraph.nodes.length} nodi");
+/// Aggiunge a [target] nodi e collegamenti di [source], senza togliere nulla.
+/// Modifica [target] sul posto: le schermate che lo mostrano restano allineate.
+void mergeGraphInto(ChessGraph target, ChessGraph source) {
+  source.nodes.forEach((id, node) {
+    final existing = target.nodes[id];
+    if (existing == null) {
+      target.nodes[id] = node;
+      return;
+    }
+    target.nodes[id] = PositionNode(
+      id: existing.id,
+      fen: existing.fen,
+      depth: existing.depth,
+      incomingEdges: [
+        ...existing.incomingEdges,
+        ...node.incomingEdges.where(
+          (e) => !existing.incomingEdges.any(
+            (ex) => ex.fromNodeId == e.fromNodeId,
+          ),
+        ),
+      ],
+      outgoingEdges: [
+        ...existing.outgoingEdges,
+        ...node.outgoingEdges.where(
+          (e) => !existing.outgoingEdges.any((ex) => ex.toNodeId == e.toNodeId),
+        ),
+      ],
+    );
+  });
 }
 
+/// Legge il vecchio archivio JSON 'userGraph'. Serve solo a recuperarne i dati:
+/// il salvataggio avviene in 'userData' (vedi local_storage_helper.dart).
 Future<UserGraphData?> loadGraph() async {
   final box = Hive.box('userGraph');
   final jsonString = box.get('graph');
   if (jsonString == null) {
-    print("⚠️ Nessun grafo trovato in Hive");
     return null;
   }
   try {
