@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:chessboard_explorer/helper/chess_com_importer.dart';
 import 'package:chessboard_explorer/helper/game_collection_storage.dart';
 import 'package:chessboard_explorer/screens/game_collections_screen.dart';
+import 'package:chessboard_explorer/widgets/mini_chessboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
@@ -20,6 +21,8 @@ Map<String, dynamic> gameJson(int id, String pgn, String white, String black) {
   return {
     'url': 'https://www.chess.com/game/live/$id',
     'pgn': pgn,
+    'eco':
+        'https://www.chess.com/openings/${pgn.startsWith('1. e4') ? 'Kings-Pawn-Opening' : 'Queens-Pawn-Opening'}',
     'end_time': 1700000000 + id,
     'rules': 'chess',
     'white': player(white),
@@ -38,7 +41,17 @@ Future<void> waitFor(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
-  setUp(() => Hive.openBox<String>(gameCollectionsBox, bytes: Uint8List(0)));
+  // Archivi in memoria: nei test dei widget non si può attendere il disco
+  setUp(() async {
+    for (final name in [
+      gameCollectionsBox,
+      'games.io',
+      'games.io.rivale',
+      'games.io.sconosciuto',
+    ]) {
+      await Hive.openBox<String>(name, bytes: Uint8List(0));
+    }
+  });
   tearDown(Hive.close);
 
   Future<void> open(WidgetTester tester) async {
@@ -87,7 +100,7 @@ void main() {
     await import(tester, 'rivale');
     await waitFor(tester, find.text('io contro rivale'));
     expect(find.text('Vinte 1, patte 0, perse 2'), findsOneWidget);
-    expect((await loadGameCollections()).single.games, hasLength(3));
+    expect((await loadGameCollections()).single.total, 3);
 
     await tester.tap(find.text('io contro rivale'));
     await tester.pump();
@@ -110,6 +123,43 @@ void main() {
     await tester.tap(find.byTooltip('Fine'));
     await tester.pumpAndSettle();
     expect(find.text('d5'), findsOneWidget);
+  });
+
+  testWidgets('di un solo giocatore: aperture, filoni e grafo', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Importa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tutte le partite di un giocatore'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'io');
+    await tester.tap(find.text('Ultimi 12 mesi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tutte').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Importa'));
+    await tester.pump();
+    await waitFor(tester, find.text('Tutte le partite di io'));
+
+    await tester.tap(find.text('Tutte le partite di io'));
+    await tester.pump();
+    await waitFor(tester, find.text('Le mosse di io'));
+
+    await tester.tap(find.text('Aperture'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kings Pawn Opening'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1. e4'));
+    await tester.pumpAndSettle();
+    expect(find.text('Le mosse degli avversari'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Posizione iniziale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Grafo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MiniChessboard), findsNWidgets(2));
+    await tester.tap(find.byType(MiniChessboard).last);
+    await tester.pumpAndSettle();
+    expect(find.text('1. e4'), findsOneWidget);
   });
 
   testWidgets('senza partite avvisa e non lascia una raccolta vuota', (
