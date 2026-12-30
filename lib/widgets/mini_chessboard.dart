@@ -6,12 +6,14 @@ class MiniChessboard extends StatelessWidget {
   final String fen;
   final double size;
   final Color? highlightColor;
+  final bool flipped; // vista dal Nero
 
   const MiniChessboard({
     super.key,
     required this.fen,
     this.size = 60,
     this.highlightColor,
+    this.flipped = false,
   });
 
   @override
@@ -40,7 +42,9 @@ class MiniChessboard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: List.generate(8, (file) {
               final isLightSquare = (rank + file).isEven;
-              final piece = pieces[rank][file];
+              final piece = flipped
+                  ? pieces[7 - rank][7 - file]
+                  : pieces[rank][file];
 
               return Container(
                 width: squareSize,

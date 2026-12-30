@@ -30,10 +30,13 @@ Map<String, dynamic> gameJson(
   'eco': 'https://www.chess.com/openings/Vienna-Game-3...g6-4.Bg2',
 };
 
-List<ImportedGame> parse(List<Map<String, dynamic>> games) => parseMonth((
+List<ImportedGame> parse(
+  List<Map<String, dynamic>> games, {
+  String opponent = 'RIVALE',
+}) => parseMonth((
   body: jsonEncode({'games': games}),
   username: 'io',
-  opponent: 'RIVALE',
+  opponent: opponent,
 ));
 
 ImportedGame game(String moves, GameResult result) => ImportedGame(
@@ -68,6 +71,15 @@ void main() {
       expect(openingName(''), '');
     });
 
+    test('senza avversario tiene tutte le partite del giocatore', () {
+      final games = parse([
+        gameJson('1'),
+        gameJson('2', white: 'Altro', black: 'IO'),
+        gameJson('3', white: 'Altro', black: 'Terzo'),
+      ], opponent: '');
+      expect(games.map((g) => g.opponent), ['Rivale', 'Altro']);
+    });
+
     test('le patte valgono per entrambi', () {
       final games = parse([
         gameJson('1', whiteResult: 'agreed', blackResult: 'agreed'),
@@ -89,10 +101,9 @@ void main() {
       final saved = GameCollection(
         username: 'io',
         opponent: 'rivale',
-        games: parse([gameJson('1')]),
-        completedMonths: {'2023/11'},
+        completedMonths: {'2023/10'},
         syncedAt: DateTime(2024),
-      ).toJson();
+      ).withMonth('2023/11', parse([gameJson('1')]), completed: true).toJson();
       final read = GameCollection.fromJson(jsonDecode(jsonEncode(saved)));
       expect(read.toJson(), saved);
     });
@@ -166,10 +177,21 @@ void main() {
       now: () => DateTime.utc(2024, 3, 15),
     );
     final empty = GameCollection(username: 'Io', opponent: 'Rivale');
-    Future<bool> keepGoing(GameCollection c, int done, int total) async => true;
+    final saved = <String, List<ImportedGame>>{};
+    Future<bool> keepGoing(
+      GameCollection c,
+      String month,
+      List<ImportedGame> games,
+      int done,
+      int total,
+    ) async {
+      saved[month] = games;
+      return true;
+    }
 
     setUp(() {
       requests.clear();
+      saved.clear();
       pages = {
         'archives': () => http.Response(
           jsonEncode({
@@ -188,31 +210,49 @@ void main() {
 
     test('un aggiornamento rilegge solo il mese in corso', () async {
       final first = await importer.sync(empty, onMonth: keepGoing);
-      expect(first.games.map((g) => g.url.split('/').last), ['3', '2', '1']);
+      expect(first.total, 3);
+      expect(saved.keys, ['2024/03', '2024/02', '2024/01']);
       expect(first.syncedAt, isNotNull);
 
       requests.clear();
       final second = await importer.sync(first, onMonth: keepGoing);
       expect(requests, ['archives', '2024/03']);
-      expect(second.games, hasLength(3));
+      expect(second.total, 3);
+    });
+
+    test('il periodo scelto limita i mesi, e si può allargare', () async {
+      final recent = GameCollection(
+        username: 'Io',
+        fromMonth: importer.monthsAgo(2),
+      );
+      final first = await importer.sync(recent, onMonth: keepGoing);
+      expect(requests, ['archives', '2024/03', '2024/02']);
+
+      requests.clear();
+      final all = await importer.sync(
+        first.extendedTo(null),
+        onMonth: keepGoing,
+      );
+      expect(requests, ['archives', '2024/03', '2024/01']);
+      expect(all.total, 3);
     });
 
     test("un'importazione interrotta riprende da dov'era", () async {
       late GameCollection partial;
       await importer.sync(
         empty,
-        onMonth: (c, done, total) async {
+        onMonth: (c, month, games, done, total) async {
           partial = c;
           return done < 2;
         },
       );
       expect(partial.syncedAt, isNull);
-      expect(partial.games, hasLength(2));
+      expect(partial.total, 2);
 
       requests.clear();
       final all = await importer.sync(partial, onMonth: keepGoing);
       expect(requests, ['archives', '2024/03', '2024/01']);
-      expect(all.games, hasLength(3));
+      expect(all.total, 3);
     });
 
     test('se Chess.com chiede di rallentare riprova', () async {
@@ -221,7 +261,7 @@ void main() {
           ++calls < 3 ? http.Response('', 429) : month([gameJson('2')]);
       final all = await importer.sync(empty, onMonth: keepGoing);
       expect(calls, 3);
-      expect(all.games, hasLength(3));
+      expect(all.total, 3);
     });
 
     test('utente inesistente ed errori hanno un messaggio chiaro', () async {

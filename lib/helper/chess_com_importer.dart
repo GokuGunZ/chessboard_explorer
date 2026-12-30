@@ -17,8 +17,8 @@ class ImportException implements Exception {
 
 /// Scarica le partite dall'API pubblica di Chess.com.
 ///
-/// L'API non filtra per avversario: si leggono tutti i mesi dell'utente, uno
-/// alla volta come chiede Chess.com, e si tengono solo le partite cercate.
+/// L'API non filtra per avversario: si leggono i mesi del giocatore, uno alla
+/// volta come chiede Chess.com, e si tengono solo le partite cercate.
 class ChessComImporter {
   // Senza un nome riconoscibile Chess.com rifiuta le richieste
   static const _userAgent = 'chess-games-importer/1.0';
@@ -36,13 +36,20 @@ class ChessComImporter {
   static bool isValidUsername(String name) =>
       RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(name);
 
-  /// Aggiunge a [collection] le partite dei mesi non ancora completi.
+  /// Legge i mesi di [collection] non ancora completi.
   ///
-  /// [onMonth] riceve la raccolta dopo ogni mese: salvandola, un'importazione
-  /// interrotta riprende da dov'era. Se restituisce false ci si ferma.
+  /// [onMonth] riceve le partite di ogni mese e la raccolta aggiornata:
+  /// salvandole, un'importazione interrotta riprende da dov'era.
+  /// Se restituisce false ci si ferma.
   Future<GameCollection> sync(
     GameCollection collection, {
-    required Future<bool> Function(GameCollection partial, int done, int total)
+    required Future<bool> Function(
+      GameCollection partial,
+      String month,
+      List<ImportedGame> games,
+      int done,
+      int total,
+    )
     onMonth,
   }) async {
     final path = '/pub/player/${collection.username.toLowerCase()}/games';
@@ -57,6 +64,7 @@ class ChessComImporter {
             .map((url) => RegExp(r'\d{4}/\d{2}$').stringMatch(url as String))
             .whereType<String>()
             .where((m) => !collection.completedMonths.contains(m))
+            .where((m) => m.compareTo(collection.fromMonth ?? '') >= 0)
             .toList()
           ..sort((a, b) => b.compareTo(a)); // prima i più recenti
 
@@ -70,21 +78,22 @@ class ChessComImporter {
               username: collection.username,
               opponent: collection.opponent,
             ));
-      final byUrl = {
-        for (final g in current.games) g.url: g,
-        for (final g in found) g.url: g,
-      };
-      current = current.copyWith(
-        games: byUrl.values.toList()
-          ..sort((a, b) => b.playedAt.compareTo(a.playedAt)),
-        completedMonths: {
-          ...current.completedMonths,
-          if (_isClosed(months[i])) months[i],
-        },
+      current = current.withMonth(
+        months[i],
+        found,
+        completed: _isClosed(months[i]),
       );
-      if (!await onMonth(current, i + 1, months.length)) return current;
+      if (!await onMonth(current, months[i], found, i + 1, months.length)) {
+        return current;
+      }
     }
-    return current.copyWith(syncedAt: now());
+    return current.synced(now());
+  }
+
+  /// Mese da cui partire per avere gli ultimi [count] mesi.
+  String monthsAgo(int count) {
+    final start = DateTime.utc(now().year, now().month - count + 1);
+    return '${start.year}/${start.month.toString().padLeft(2, '0')}';
   }
 
   /// Un mese è definitivo quando è finito da due giorni: i dati di Chess.com
@@ -129,7 +138,8 @@ class ChessComImporter {
   }
 }
 
-/// Estrae da un mese di Chess.com le partite fra [username] e [opponent].
+/// Estrae da un mese di Chess.com le partite di [username] contro [opponent],
+/// o contro chiunque se è vuoto.
 /// Scarta varianti, posizioni di partenza diverse e partite illeggibili.
 List<ImportedGame> parseMonth(
   ({String body, String username, String opponent}) input,
@@ -142,8 +152,10 @@ List<ImportedGame> parseMonth(
     final white = json['white'], black = json['black'];
     final whiteName = (white['username'] as String).toLowerCase();
     final blackName = (black['username'] as String).toLowerCase();
-    final userIsWhite = whiteName == user && blackName == opponent;
-    if (!userIsWhite && !(blackName == user && whiteName == opponent)) continue;
+    final userIsWhite = whiteName == user;
+    final otherName = userIsWhite ? blackName : whiteName;
+    if (!userIsWhite && blackName != user) continue;
+    if (opponent.isNotEmpty && otherName != opponent) continue;
     if (json['rules'] != 'chess' || json['pgn'] == null) continue;
 
     final setup = json['initial_setup'] as String? ?? '';
@@ -169,6 +181,7 @@ List<ImportedGame> parseMonth(
             : other['result'] == 'win'
             ? GameResult.loss
             : GameResult.draw,
+        opponent: other['username'],
         userRating: me['rating'],
         opponentRating: other['rating'],
         timeClass: json['time_class'] ?? '',
