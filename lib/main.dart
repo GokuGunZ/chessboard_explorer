@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'screens/chess_board_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:chessboard_explorer/models/user_graph_data.dart';
-import 'helper/graph_helper.dart';
+import 'helper/local_storage_helper.dart';
 import 'package:chessboard_explorer/models/chess_graph.dart';
 import 'package:chessboard_explorer/models/position_node.dart';
 
@@ -37,8 +37,8 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: FutureBuilder<UserGraphData?>(
-        future: loadGraph(),
+      home: FutureBuilder<UserGraphData>(
+        future: loadUserGraphData(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
@@ -46,32 +46,18 @@ class MyApp extends StatelessWidget {
             );
           }
 
-          if (snapshot.hasData && snapshot.data != null) {
-            print("📂 Caricato grafo esistente");
-            return ChessBoardScreen(
-              userGraphData: snapshot.data!,
-              graph: snapshot.data!.globalGraph,
-            );
-          } else {
-            print("🆕 Creo grafo nuovo");
-            final userGraph = UserGraphData(
-              globalGraph: ChessGraph(
-                nodes: {
-                  "root": PositionNode(
-                    id: "root",
-                    fen:
-                        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
-                    depth: 0,
-                  ),
-                },
-                rootNodeId: "root",
-              ),
-            );
-            return ChessBoardScreen(
-              userGraphData: userGraph,
-              graph: userGraph.globalGraph,
+          // Non proseguire con un grafo vuoto: sovrascriverebbe i dati salvati
+          if (snapshot.hasError) {
+            debugPrint("Errore nel caricamento dei dati: ${snapshot.error}");
+            return const Scaffold(
+              body: Center(child: Text("Impossibile caricare i dati salvati")),
             );
           }
+
+          return ChessBoardScreen(
+            userGraphData: snapshot.data!,
+            graph: snapshot.data!.globalGraph,
+          );
         },
       ),
     );

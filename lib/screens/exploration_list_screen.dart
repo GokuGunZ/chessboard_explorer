@@ -32,7 +32,7 @@ class _ExplorationListScreenState extends State<ExplorationListScreen> {
   }
 
   void _deleteExploration(String id) async {
-    await deleteExploration(id);
+    await deleteExploration(widget.userGraphData, id);
     _loadExplorations();
   }
 
