@@ -109,6 +109,12 @@ class OpeningBook {
 
   Map<String, Opening> get byPosition => _byKey;
 
+  /// Tutte le linee dell'elenco.
+  Iterable<List<String>> get lines => [
+    for (final opening in all)
+      for (final position in opening._positions) position.moves,
+  ];
+
   Opening? byName(String name) => _byName[name];
 
   OpeningSheet? sheetOf(Opening opening) => _sheets[opening.name];

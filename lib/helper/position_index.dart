@@ -101,6 +101,9 @@ class PositionIndex {
     }
   }
 
+  /// Le posizioni incontrate in almeno una partita.
+  Iterable<String> get positions => _positions.keys;
+
   List<ImportedGame> gamesAt(String key) => _positions[key]?.games ?? const [];
 
   /// Le partite che passano dalla posizione, con la semimossa a cui ci arrivano.
