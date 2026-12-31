@@ -6,7 +6,7 @@ on:
       - test
 
 permissions:
-  contents: read
+  contents: write # publishes the test builds
 
 jobs:
   build_test_apk:
@@ -65,3 +65,24 @@ jobs:
         with:
           name: chessboard-test-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      # An artifact needs a GitHub login and comes zipped: the page (site/) offers
+      # these pre-releases instead. They never become the "latest" release.
+      - name: Publish the test build for the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: test-${{ github.run_number }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk chessboard-test.apk
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" chessboard-test.apk --clobber
+          else
+            gh release create "$TAG" chessboard-test.apk --prerelease --latest=false \
+              --target "$GITHUB_SHA" --title "$(git log -1 --format=%s)" \
+              --notes "Versione di prova del ramo test, commit $GITHUB_SHA."
+          fi
+
+          # Only the last three stay. Tags of real releases never match.
+          gh release list --limit 100 --json tagName --jq '.[].tagName' \
+            | sed -nE '/^test-[0-9]+$/p' | sort -t- -k2 -nr | tail -n +4 \
+            | while read -r old; do gh release delete "$old" --yes --cleanup-tag; done
