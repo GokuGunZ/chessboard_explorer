@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:chessboard_explorer/helper/chess_com_importer.dart';
 import 'package:chessboard_explorer/helper/game_collection_storage.dart';
+import 'package:chessboard_explorer/helper/saved_openings.dart';
+import 'package:chessboard_explorer/models/opening_book.dart';
 import 'package:chessboard_explorer/screens/game_collections_screen.dart';
 import 'package:chessboard_explorer/widgets/mini_chessboard.dart';
 import 'package:flutter/material.dart';
@@ -41,10 +43,16 @@ Future<void> waitFor(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  // L'elenco si legge in un altro isolate: va caricato fuori dal tempo finto
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await OpeningBook.load();
+  });
   // Archivi in memoria: nei test dei widget non si può attendere il disco
   setUp(() async {
     for (final name in [
       gameCollectionsBox,
+      savedOpeningsBox,
       'games.io',
       'games.io.rivale',
       'games.io.sconosciuto',
@@ -146,11 +154,18 @@ void main() {
 
     await tester.tap(find.text('Aperture'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Kings Pawn Opening'));
+    // La famiglia viene dalle posizioni, non dal nome dato da Chess.com
+    expect(find.text('Sicilian Defense'), findsOneWidget);
+    await tester.tap(find.text("King's Knight Opening"));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('1. e4'));
+    await tester.tap(find.text("Studia l'apertura e le varianti"));
     await tester.pumpAndSettle();
-    expect(find.text('Le mosse degli avversari'), findsOneWidget);
+    expect(find.text('Altre aperture che nascono da qui'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1. e4 e5 2. Nf3'));
+    await tester.pumpAndSettle();
+    expect(find.text('Le partite finiscono qui'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Posizione iniziale'));
     await tester.pumpAndSettle();

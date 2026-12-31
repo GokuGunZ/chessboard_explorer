@@ -1,35 +1,17 @@
 import 'dart:math';
 
-import 'package:chessboard_explorer/helper/game_collection_storage.dart';
-import 'package:chessboard_explorer/helper/opening_study.dart';
 import 'package:chessboard_explorer/helper/position_helper.dart';
 import 'package:chessboard_explorer/helper/position_index.dart';
+import 'package:chessboard_explorer/helper/studied_games.dart';
 import 'package:chessboard_explorer/models/imported_game.dart';
-import 'package:chessboard_explorer/screens/imported_game_screen.dart';
+import 'package:chessboard_explorer/models/opening_book.dart';
+import 'package:chessboard_explorer/screens/opening_detail_screen.dart';
+import 'package:chessboard_explorer/widgets/imported_game_tile.dart';
 import 'package:chessboard_explorer/widgets/line_graph_view.dart';
 import 'package:chessboard_explorer/widgets/openings_view.dart';
 import 'package:chessboard_explorer/widgets/result_bar.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart';
-
-typedef _Indexes = ({PositionIndex white, PositionIndex black});
-
-/// Oltre questo numero di partite si studiano solo le prime 20 mosse.
-const _manyGames = 500;
-const _openingPlies = 40;
-
-_Indexes _buildIndexes(List<String> months) {
-  final games = decodeGames(months);
-  final maxPlies = games.length > _manyGames ? _openingPlies : null;
-  return (
-    white: PositionIndex(games.where((g) => g.userIsWhite), maxPlies: maxPlies),
-    black: PositionIndex(
-      games.where((g) => !g.userIsWhite),
-      maxPlies: maxPlies,
-    ),
-  );
-}
 
 /// Studio di una raccolta: posizione per posizione, per aperture e nel grafo.
 class CollectionAnalysisScreen extends StatefulWidget {
@@ -46,7 +28,7 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     with SingleTickerProviderStateMixin {
   final _board = ChessBoardController();
   late final _tabs = TabController(length: 3, vsync: this);
-  _Indexes? _indexes;
+  StudiedGames? _games;
   bool _failed = false;
   bool _asWhite = true;
 
@@ -62,12 +44,11 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
 
   Future<void> _load() async {
     try {
-      final months = await loadRawGames(widget.collection);
-      final indexes = await compute(_buildIndexes, months);
+      final games = await StudiedGames.load([widget.collection]);
       if (!mounted) return;
       setState(() {
-        _indexes = indexes;
-        _asWhite = indexes.white.games.isNotEmpty;
+        _games = games;
+        _asWhite = games.white.games.isNotEmpty;
       });
     } catch (e) {
       debugPrint('Errore nelle statistiche: $e');
@@ -120,6 +101,16 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     _tabs.animateTo(0);
   }
 
+  void _study(Opening opening) => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => OpeningDetailScreen(
+        book: _games!.book,
+        opening: opening,
+        games: _games,
+      ),
+    ),
+  );
+
   Widget _moveTile(PlayedMove move) => ListTile(
     title: Row(
       children: [
@@ -157,41 +148,12 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     ],
   );
 
-  Widget _gameTile(ImportedGame game) {
-    final opponent = game.opponent.isEmpty
-        ? widget.collection.opponent
-        : game.opponent;
-    return ListTile(
-      dense: true,
-      leading: Icon(Icons.circle, size: 14, color: resultColor(game.result)),
-      minLeadingWidth: 14,
-      title: Text(
-        '${resultLabel(game.result)}'
-        '${widget.collection.isSinglePlayer ? ' contro $opponent' : ''}, '
-        '${formatDate(game.playedAt)}'
-        '${game.timeClass.isEmpty ? '' : ', ${game.timeClass}'}',
-      ),
-      subtitle: game.opening.isEmpty ? null : Text(game.opening),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ImportedGameScreen(
-            game: game,
-            username: widget.collection.username,
-            opponent: opponent,
-            startKey: _keys.last,
-          ),
-        ),
-      ),
-    );
-  }
-
   String _movesHeading(PositionIndex index, bool noMoves) {
     if (noMoves) {
       return index.maxPlies == null
           ? 'Le partite finiscono qui'
-          : 'Con più di $_manyGames partite si studiano le prime '
-                '${_openingPlies ~/ 2} mosse: apri una partita per continuare';
+          : 'Con più di $manyGames partite si studiano le prime '
+                '${openingPlies ~/ 2} mosse: apri una partita per continuare';
     }
     final c = widget.collection;
     final playerToMove = _keys.last.split(' ')[1] == (_asWhite ? 'w' : 'b');
@@ -208,7 +170,7 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     child: Text(text, style: Theme.of(context).textTheme.titleSmall),
   );
 
-  Widget _positionDetails(PositionIndex index) {
+  Widget _positionDetails(StudiedGames studied, PositionIndex index) {
     final moves = index.movesAt(_keys.last);
     final games = index.gamesAt(_keys.last);
     if (games.isEmpty) {
@@ -223,9 +185,16 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
       );
     }
     final orders = index.ordersTo(_keys.last);
-    final opening = _moves.isEmpty ? '' : commonOpening(games);
+    final opening = studied.book.recognize(_keys);
     final header = [
-      if (opening.isNotEmpty) _title(openingFamily(opening)),
+      if (opening != null)
+        ListTile(
+          leading: const Icon(Icons.menu_book),
+          title: Text(opening.name),
+          subtitle: const Text('Studia questa apertura'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _study(opening),
+        ),
       if (orders.length > 1) _ordersTile(orders),
       _title(_movesHeading(index, moves.isEmpty)),
       ...moves.map(_moveTile),
@@ -235,8 +204,13 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     return ListView.builder(
       key: ValueKey(_keys.last), // ogni posizione riparte dall'alto
       itemCount: header.length + games.length,
-      itemBuilder: (_, i) =>
-          i < header.length ? header[i] : _gameTile(games[i - header.length]),
+      itemBuilder: (_, i) => i < header.length
+          ? header[i]
+          : ImportedGameTile(
+              game: games[i - header.length],
+              studied: studied,
+              startKey: _keys.last,
+            ),
     );
   }
 
@@ -263,7 +237,7 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     ],
   );
 
-  Widget _positionTab(PositionIndex index) {
+  Widget _positionTab(StudiedGames studied, PositionIndex index) {
     final screen = MediaQuery.sizeOf(context);
     return Column(
       children: [
@@ -275,7 +249,7 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
         ),
         _navigation(),
         const Divider(height: 1),
-        Expanded(child: _positionDetails(index)),
+        Expanded(child: _positionDetails(studied, index)),
       ],
     );
   }
@@ -312,8 +286,7 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
   @override
   Widget build(BuildContext context) {
     final c = widget.collection;
-    final indexes = _indexes;
-    final index = _asWhite ? indexes?.white : indexes?.black;
+    final studied = _games;
     return Scaffold(
       appBar: AppBar(
         title: Text(c.isSinglePlayer ? c.username : 'Contro ${c.opponent}'),
@@ -326,7 +299,7 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
           ],
         ),
       ),
-      body: index == null
+      body: studied == null
           ? Center(
               child: _failed
                   ? const Text('Impossibile calcolare le statistiche')
@@ -360,13 +333,15 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
                     // Lo scorrimento laterale serve alla scacchiera e al grafo
                     physics: const NeverScrollableScrollPhysics(),
                     children: [
-                      _positionTab(index),
+                      _positionTab(studied, studied.index(asWhite: _asWhite)),
                       OpeningsView(
                         key: ValueKey(_asWhite),
-                        index: index,
+                        games: studied,
+                        asWhite: _asWhite,
                         onOpen: _openLine,
+                        onStudy: _study,
                       ),
-                      _graphTab(index),
+                      _graphTab(studied.index(asWhite: _asWhite)),
                     ],
                   ),
                 ),

@@ -24,18 +24,6 @@ ImportedGame game(
 );
 
 void main() {
-  test('le famiglie raccolgono le varianti della stessa apertura', () {
-    expect(
-      openingFamily('Sicilian Defense Alapin Variation'),
-      'Sicilian Defense',
-    );
-    expect(openingFamily('Closed Sicilian Defense'), 'Sicilian Defense');
-    expect(openingFamily('Queens Gambit Declined'), 'Queens Gambit');
-    expect(openingFamily('London System'), 'London System');
-    expect(openingFamily('Undefined'), 'Undefined');
-    expect(openingFamily(''), 'Senza nome');
-  });
-
   test('una configurazione raccoglie gli ordini di mosse diversi', () {
     final index = PositionIndex([
       game('d4 d5 c4 e6 Nc3'),
@@ -62,9 +50,9 @@ void main() {
       game('c4 e6 d4 d5 Nc3 c5', GameResult.draw),
       game('e4 e5', GameResult.win, 'Kings Pawn Opening'),
     ]);
-    final families = openingFamilies(index);
+    final families = openingFamilies(index, (g) => g.opening);
     expect(families.map((f) => f.name), [
-      'Queens Gambit',
+      'Queens Gambit Declined',
       'Kings Pawn Opening',
     ]);
 
@@ -98,7 +86,7 @@ void main() {
       game('Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'),
     ]);
     expect(buildLineGraph(index, initialPositionKey), hasLength(4));
-    expect(openingFamilies(index).single.lines, isEmpty);
+    expect(openingFamilies(index, (g) => g.opening).single.lines, isEmpty);
   });
 
   test('con poche partite il risultato pesa meno', () {

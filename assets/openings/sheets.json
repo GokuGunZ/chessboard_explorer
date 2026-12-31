@@ -1,0 +1,265 @@
+{
+  "license": "Testi: CC BY-SA 4.0, tradotti e rielaborati da Wikibooks, Chess Opening Theory (https://en.wikibooks.org/wiki/Chess_Opening_Theory). Valutazioni: Stockfish, dal database di Lichess (CC0), in centesimi di pedone dal lato del Bianco.",
+  "sheets": [
+    {
+      "opening": "Caro-Kann Defense",
+      "moves": "e4 c6 d4 d5",
+      "evaluation": 24,
+      "summary": "Il Nero prepara ...d5 con il pedone c: se il Bianco cambia, riprende con c6 e tiene un pedone al centro. Rispetto alla Francese (1...e6) l'alfiere in c8 resta libero di uscire. Il prezzo: il cavallo perde la casa c6 e una successiva ...c5 costa una mossa in più.",
+      "structure": "Il Bianco ha due pedoni al centro, d4 ed e4. Il Nero attacca e4 con d5, sostenuto da c6. Il tipo di partita dipende da che cosa fa il Bianco del pedone e4: lo spinge, lo cambia o lo difende.",
+      "white": [
+        "Usare lo spazio in più per sviluppare comodamente i pezzi.",
+        "Scegliere presto il carattere della partita: centro chiuso con 3. e5, simmetrico con il cambio, aperto con 3. Nc3."
+      ],
+      "black": [
+        "Far uscire l'alfiere da c8 prima di giocare ...e6, che lo chiuderebbe.",
+        "Preparare ...c5 per attaccare il pedone d4.",
+        "Accettare una posizione un po' più stretta ma senza debolezze."
+      ],
+      "branches": [
+        {"opening": "Caro-Kann Defense: Advance Variation", "idea": "Centro chiuso: il Bianco prende spazio, il Nero sviluppa l'alfiere e attacca con ...c5."},
+        {"opening": "Caro-Kann Defense: Exchange Variation", "idea": "Il Bianco usa la colonna e, il Nero la colonna c. Piani chiari per entrambi."},
+        {"opening": "Caro-Kann Defense: Panov Attack", "idea": "Dopo il cambio, 4. c4 apre il gioco. Spesso il Bianco resta con un pedone isolato in d4."},
+        {"opening": "Caro-Kann Defense: Main Line", "idea": "Il Bianco difende e4 con il cavallo e il Nero cambia. È la strada tradizionale."},
+        {"opening": "Caro-Kann Defense: Maróczy Variation", "idea": "Detta anche Fantasy: il Bianco difende e4 con il pedone f, ma indebolisce il proprio re."},
+        {"opening": "Caro-Kann Defense: Two Knights Attack", "idea": "Il Bianco sviluppa i due cavalli e rimanda la scelta sul pedone d."}
+      ],
+      "mistakes": [],
+      "source": "1._e4/1...c6"
+    },
+    {
+      "opening": "Caro-Kann Defense: Advance Variation",
+      "moves": "e4 c6 d4 d5 e5",
+      "evaluation": 15,
+      "summary": "Il Bianco spinge in e5, chiude il centro e prende spazio. È oggi una delle risposte più giocate. Il Nero ottiene una versione migliore della Francese, perché può portare fuori l'alfiere prima di ...e6.",
+      "structure": "Catena bianca d4-e5 contro catena nera c6-d5. La base della catena bianca è d4: è lì che il Nero attacca, con ...c5.",
+      "white": [
+        "Con calma: 4. Nf3 e 5. Be2, sviluppo e arrocco, pronti a riprendere in d4 col cavallo.",
+        "All'attacco: inseguire l'alfiere in f5 con h4, oppure con Nc3 e g4."
+      ],
+      "black": [
+        "Giocare 3...Bf5, poi ...e6, così l'alfiere resta fuori dalla catena.",
+        "Preparare ...c5 per colpire d4.",
+        "In alternativa giocare subito 3...c5, che però rende più difficile sviluppare l'alfiere in c8."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Dimenticare l'alfiere dopo 4. h4",
+          "moves": "e4 c6 d4 d5 e5 Bf5 h4 e6 g4 Be4 f3 Bg6 h5",
+          "ply": 8,
+          "text": "Con 4...e6 l'alfiere resta senza ritirata: 5. g4 Be4 6. f3 Bg6 7. h5 e non ha più case. Più comune è 4...h5, che ferma g4."
+        }
+      ],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._e5"
+    },
+    {
+      "opening": "Caro-Kann Defense: Exchange Variation",
+      "moves": "e4 c6 d4 d5 exd5 cxd5",
+      "evaluation": 18,
+      "summary": "Il Bianco cambia subito e il Nero riprende con il pedone c. La casa c6 torna libera per il cavallo. La linea principale è 4. Bd3 Nc6 5. c3 Nf6 6. Bf4.",
+      "structure": "Il Bianco non ha più il pedone e, il Nero non ha più il pedone c: ognuno ha una colonna semiaperta su cui premere. È la struttura detta Carlsbad, a colori invertiti.",
+      "white": [
+        "Giocare Bd3 per impedire ...Bf5, poi c3 e Bf4.",
+        "Usare la colonna e e la casa e5.",
+        "Con Qb3 colpire b7 quando l'alfiere nero ha lasciato c8."
+      ],
+      "black": [
+        "Sviluppare il cavallo in c6 e l'alfiere in g4.",
+        "Premere sulla colonna c.",
+        "Avanzare i pedoni a e b per indebolire quelli bianchi: è l'attacco di minoranza."
+      ],
+      "branches": [
+        {"opening": "Caro-Kann Defense: Panov Attack", "idea": "4. c4 al posto di 4. Bd3: il Bianco rinuncia alla calma e apre il gioco."}
+      ],
+      "mistakes": [
+        {
+          "title": "Lasciare b7 senza difesa",
+          "moves": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6 Bf4 Bg4 Qb3 e6 Qxb7",
+          "ply": 14,
+          "text": "Con l'alfiere in g4, 7. Qb3 attacca b7. Se il Nero gioca 7...e6 perde il pedone. Meglio 7...Qd7, che lo difende."
+        }
+      ],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5"
+    },
+    {
+      "opening": "Caro-Kann Defense: Panov Attack",
+      "moves": "e4 c6 d4 d5 exd5 cxd5 c4",
+      "evaluation": 0,
+      "summary": "Il Bianco attacca subito d5 e cerca gioco attivo. In cambio accetta spesso una debolezza duratura: un pedone isolato in d4. Il Nero risponde quasi sempre 4...Nf6.",
+      "structure": "Quando i pedoni c e d si cambiano, il Bianco può restare con il pedone d4 isolato: nessun altro pedone può difenderlo, ma dà spazio e linee aperte ai pezzi.",
+      "white": [
+        "Sviluppare in fretta: Nc3 aumenta la pressione su d5.",
+        "Con il pedone isolato, attaccare prima che la partita si semplifichi."
+      ],
+      "black": [
+        "Difendere d5 e completare lo sviluppo.",
+        "Contro il pedone isolato: occupare la casa davanti, d5, e cambiare i pezzi."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._c4"
+    },
+    {
+      "opening": "Caro-Kann Defense: Main Line",
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4",
+      "evaluation": 16,
+      "summary": "Il Bianco difende e4 con il cavallo, il Nero cambia e il cavallo riprende. Ci si arriva sia con 3. Nc3 sia con 3. Nd2: la posizione è la stessa. Ora la quarta mossa del Nero decide la variante.",
+      "structure": "Il Bianco ha il pedone d4 e più spazio. Il Nero non ha più il pedone d, ma nessuna debolezza.",
+      "white": [
+        "Tenere il cavallo attivo al centro.",
+        "Sviluppare in fretta usando lo spazio in più."
+      ],
+      "black": [
+        "Mettere in discussione il cavallo in e4, con l'alfiere o con un cavallo.",
+        "Completare lo sviluppo e preparare ...c5 contro d4."
+      ],
+      "branches": [
+        {"opening": "Caro-Kann Defense: Classical Variation", "idea": "L'alfiere esce subito e attacca il cavallo."},
+        {"opening": "Caro-Kann Defense: Karpov Variation", "idea": "Il Nero prepara ...Ngf6 per riprendere con l'altro cavallo."},
+        {"opening": "Caro-Kann Defense: Tartakower Variation", "idea": "Il Nero accetta i pedoni doppiati sulla colonna f in cambio di sviluppo facile."}
+      ],
+      "mistakes": [],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4"
+    },
+    {
+      "opening": "Caro-Kann Defense: Classical Variation",
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5",
+      "evaluation": 25,
+      "summary": "Il Nero sviluppa l'alfiere attaccando il cavallo. La linea principale è 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7.",
+      "structure": "Come nella linea principale: il Bianco ha d4 e più spazio. Con h4-h5 ne guadagna altro sul lato di re.",
+      "white": [
+        "Guadagnare tempo sull'alfiere con Ng3 e h4-h5.",
+        "Spesso proporre poi il cambio degli alfieri con Bd3."
+      ],
+      "black": [
+        "Tenere l'alfiere al sicuro: da g6 a h7.",
+        "Completare lo sviluppo con ...Nd7, ...e6 e ...Ngf6."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Ignorare la minaccia h5",
+          "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 e6 h5 Bf5 Nxf5 exf5",
+          "ply": 12,
+          "text": "Dopo 6. h4 serve una casa per l'alfiere: 6...h6. Con 6...e6 segue 7. h5 e il Nero deve lasciar prendere l'alfiere in f5, rovinando i propri pedoni."
+        }
+      ],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5"
+    },
+    {
+      "opening": "Caro-Kann Defense: Karpov Variation",
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7",
+      "evaluation": 22,
+      "summary": "Il Nero prepara ...Ngf6: se il Bianco cambia i cavalli, riprende con l'altro cavallo e non rovina i pedoni. È detta anche variante Smyslov. È solida ma più lenta, e il Bianco può diventare aggressivo con 5. Ng5.",
+      "structure": "Come nella linea principale, senza pedoni doppiati per il Nero. L'alfiere in c8 resta chiuso finché il cavallo sta in d7.",
+      "white": [
+        "Sviluppo normale con 5. Nf3.",
+        "Oppure 5. Ng5, che punta alla casa debole f7."
+      ],
+      "black": [
+        "Cambiare una coppia di cavalli in f6.",
+        "Liberare poi l'alfiere in c8."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Matto in sei mosse",
+          "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6",
+          "ply": 10,
+          "text": "Dopo 5. Qe2 la mossa naturale 5...Ngf6 perde subito: 6. Nd6 è matto. Il pedone e7 non può prendere, perché la donna in e2 lo inchioda. Meglio 5...Ndf6."
+        }
+      ],
+      "games": [
+        {
+          "title": "Deep Blue contro Kasparov, 1997",
+          "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Ng5 Ngf6 Bd3 e6 N1f3 h6 Nxe6 Qe7 O-O fxe6 Bg6+ Kd8 Bf4 b5 a4 Bb7 Re1 Nd5 Bg3 Kc8 axb5 cxb5 Qd3 Bc6 Bf5 exf5 Rxe7 Bxe7 c4",
+          "ply": 14,
+          "text": "L'ultima partita della rivincita. Dopo 7...h6 il computer sacrifica il cavallo in e6: il re nero resta al centro e Kasparov abbandona dopo 19 mosse."
+        }
+      ],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Nd7"
+    },
+    {
+      "opening": "Caro-Kann Defense: Tartakower Variation",
+      "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6",
+      "evaluation": 22,
+      "summary": "Il Nero offre il cambio dei cavalli e riprende con il pedone e. Accetta due pedoni sulla colonna f, ma apre la strada ad alfiere e donna e arrocca in fretta.",
+      "structure": "Il Nero ha due pedoni sulla colonna f; il Bianco ha un pedone in più sul lato di donna, dove può creare un pedone passato.",
+      "white": [
+        "Sviluppare con c3 e Bd3.",
+        "Arrivare al finale, dove i pedoni doppiati del Nero pesano di più."
+      ],
+      "black": [
+        "Sviluppare in fretta: ...Bd6 e arrocco corto.",
+        "Usare la colonna e e cercare gioco attivo prima del finale."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "La trappola di 5. Qd3",
+          "moves": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 Bf5 Nxf6+ gxf6 Qxf5",
+          "ply": 10,
+          "text": "Se il Bianco difende il cavallo con 5. Qd3, 5...Bf5 sembra forte ma perde l'alfiere: 6. Nxf6+ è scacco e poi la donna prende in f5."
+        }
+      ],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Nf6"
+    },
+    {
+      "opening": "Caro-Kann Defense: Maróczy Variation",
+      "moves": "e4 c6 d4 d5 f3",
+      "evaluation": 18,
+      "summary": "Detta anche variante Fantasy. Il Bianco vuole riprendere in e4 con un pedone e avere un centro pieno e la colonna f semiaperta. Le risposte più comuni sono 3...e6, solida, e 3...dxe4, più combattiva.",
+      "structure": "Se il Nero prende in e4, il Bianco ha i pedoni d4 ed e4 e la colonna f semiaperta. Il Nero li attacca subito con ...e5. Senza il pedone f, il re bianco è più esposto.",
+      "white": [
+        "Tenere il centro e usare la colonna f contro f7.",
+        "Sviluppare in fretta prima che il re diventi un bersaglio."
+      ],
+      "black": [
+        "Dopo 3...dxe4 4. fxe4, colpire subito con 4...e5.",
+        "Oppure chiudere il gioco con 3...e6."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Bianco: prendere in e5",
+          "moves": "e4 c6 d4 d5 f3 dxe4 fxe4 e5 dxe5 Qh4+ Kd2 Qf4+ Ke1 Qxe4+",
+          "ply": 9,
+          "text": "Dopo 5. dxe5 la donna nera dà scacco in h4: il Bianco perde l'arrocco e il pedone e4. Meglio 5. Nf3."
+        },
+        {
+          "title": "Nero: non difendere e5",
+          "moves": "e4 c6 d4 d5 f3 dxe4 fxe4 e5 Nf3 Bg4 Bc4 Nf6 Bxf7+ Kxf7 Nxe5+ Ke8 Nxg4",
+          "ply": 12,
+          "text": "Dopo 6. Bc4 il Nero deve difendere e5, per esempio con 6...Nd7. Se gioca 6...Nf6 segue 7. Bxf7+: il Bianco riprende il pezzo in g4 e resta con almeno un pedone in più."
+        }
+      ],
+      "source": "1._e4/1...c6/2._d4/2...d5/3._f3"
+    },
+    {
+      "opening": "Caro-Kann Defense: Two Knights Attack",
+      "moves": "e4 c6 Nc3 d5 Nf3",
+      "evaluation": 20,
+      "summary": "Il Bianco sviluppa i due cavalli prima di muovere il pedone d. Può ancora giocare d4 e rientrare nelle linee principali, oppure tenerlo in d3.",
+      "structure": "Il centro è ancora da decidere: il Bianco non ha un pedone in d4, quindi per il Nero ...c5 è meno urgente.",
+      "white": [
+        "Sviluppare in fretta e scegliere dopo tra d4 e d3.",
+        "Usare la casa e5 per il cavallo."
+      ],
+      "black": [
+        "Giocare 3...Bg4 e, se serve, cambiare l'alfiere con il cavallo.",
+        "Oppure 3...dxe4 4. Nxe4 Nf6."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Giocare come nella Classica",
+          "moves": "e4 c6 Nc3 d5 Nf3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Ne5",
+          "ply": 10,
+          "text": "Qui 4...Bf5 5. Ng3 Bg6 funziona peggio che nella Classica: dopo 6. h4 h6 il cavallo entra in e5 e attacca l'alfiere in g6. Meglio 5...Bg4, oppure 4...Nf6 una mossa prima."
+        }
+      ],
+      "source": "1._e4/1...c6/2._Nc3"
+    }
+  ]
+}
