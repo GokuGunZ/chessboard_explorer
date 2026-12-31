@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:chessboard_explorer/helper/game_collection_storage.dart';
+import 'package:chessboard_explorer/helper/noted_games.dart';
+import 'package:chessboard_explorer/helper/opening_theory.dart';
+import 'package:chessboard_explorer/helper/position_evaluator.dart';
 import 'package:chessboard_explorer/helper/saved_openings.dart';
 import 'package:chessboard_explorer/models/imported_game.dart';
 import 'package:chessboard_explorer/models/opening_book.dart';
@@ -35,13 +38,15 @@ void main() {
   // L'elenco si legge in un altro isolate: va caricato fuori dal tempo finto
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await OpeningBook.load();
+    await OpeningTheory.load(await OpeningBook.load());
   });
   setUp(() async {
     for (final name in [
       gameCollectionsBox,
       savedOpeningsBox,
       openingPreferencesBox,
+      notedGamesBox,
+      evaluationsBox,
       'games.io',
       'games.io.rivale',
     ]) {
@@ -85,13 +90,15 @@ void main() {
     expect(find.text('In breve'), findsOneWidget);
 
     await tester.tap(find.text('Varianti'));
-    await tester.pumpAndSettle();
+    await waitFor(tester, find.text('Giocate (1)'));
     await tester.tap(find.text('Giocate (1)'));
     await tester.pumpAndSettle();
-    expect(find.text('3. e5'), findsOneWidget);
+    expect(find.textContaining('3. e5', findRichText: true), findsWidgets);
     await tester.tap(find.text('Advance Variation'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Partite'));
+    await tester.ensureVisible(find.text('Giocate'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Giocate'));
     await tester.pumpAndSettle();
     expect(find.text('io col Nero: 1 partita, punti 100%'), findsOneWidget);
     await tester.tap(find.textContaining('Vinta, '));
@@ -136,6 +143,8 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(line);
+    await tester.pumpAndSettle();
     await tester.tap(line);
     await tester.pumpAndSettle();
     expect(
@@ -144,8 +153,11 @@ void main() {
     );
     await tester.tap(find.byTooltip('Mossa successiva'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Vai a Caro-Kann Defense'));
+    // La scheda che si sta leggendo resta aperta
+    expect(find.text('Stai guardando: Matto in sei mosse'), findsOneWidget);
+    expect(find.text('Karpov Variation'), findsOneWidget);
+    await tester.tap(find.text('Chiudi'));
     await tester.pumpAndSettle();
-    expect(find.text('Difesa Caro-Kann'), findsOneWidget);
+    expect(find.textContaining('Stai guardando'), findsNothing);
   });
 }
