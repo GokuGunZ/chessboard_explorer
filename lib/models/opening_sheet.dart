@@ -57,8 +57,10 @@ class OpeningSheet {
         .toStringAsFixed(1)
         .replaceAll('.', ',');
     return switch (evaluation) {
-      > 50 => 'meglio il Bianco (+$pawns)',
-      < -50 => 'meglio il Nero (-$pawns)',
+      > 80 => 'meglio il Bianco (+$pawns)',
+      < -80 => 'meglio il Nero (-$pawns)',
+      >= 35 => 'un po\' meglio il Bianco (+$pawns)',
+      <= -35 => 'un po\' meglio il Nero (-$pawns)',
       >= 10 => 'quasi pari, appena meglio il Bianco (+$pawns)',
       <= -10 => 'quasi pari, appena meglio il Nero (-$pawns)',
       _ => 'pari',

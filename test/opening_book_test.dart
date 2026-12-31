@@ -43,7 +43,7 @@ void main() {
   });
 
   test('le schede hanno mosse legali e rimandi giusti', () {
-    expect(book.sheets, hasLength(10));
+    expect(book.sheets, hasLength(46));
     for (final sheet in book.sheets) {
       expect(
         book.recognize(positionsOf(sheet.moves))?.name,
