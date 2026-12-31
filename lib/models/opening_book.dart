@@ -26,6 +26,9 @@ class Opening {
 
   Opening(this.name, this.shortName, this.parent);
 
+  bool isUnder(Opening other) =>
+      parent != null && (parent == other || parent!.isUnder(other));
+
   Opening get family => parent?.family ?? this;
 
   List<String> get moves => main.moves;
@@ -109,11 +112,14 @@ class OpeningBook {
 
   Map<String, Opening> get byPosition => _byKey;
 
-  /// Tutte le linee dell'elenco.
-  Iterable<List<String>> get lines => [
+  /// Tutte le linee dell'elenco, con l'apertura a cui portano.
+  late final List<({Opening opening, List<String> moves})> entries = [
     for (final opening in all)
-      for (final position in opening._positions) position.moves,
+      for (final position in opening._positions)
+        (opening: opening, moves: position.moves),
   ];
+
+  Iterable<List<String>> get lines => entries.map((e) => e.moves);
 
   Opening? byName(String name) => _byName[name];
 
@@ -292,13 +298,5 @@ String movesAfter(List<String> moves, List<String> base) {
       moves.length > base.length &&
       base.indexed.every((m) => moves[m.$1] == m.$2);
   if (!continues) return numberedMoves(moves);
-  final start = base.length;
-  return [
-    for (var i = start; i < moves.length; i++)
-      i.isEven
-          ? '${i ~/ 2 + 1}. ${moves[i]}'
-          : i == start
-          ? '${i ~/ 2 + 1}...${moves[i]}'
-          : moves[i],
-  ].join(' ');
+  return numberedFrom(base.length, moves.sublist(base.length)).join(' ');
 }

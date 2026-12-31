@@ -7,6 +7,7 @@ import 'package:chessboard_explorer/helper/saved_openings.dart';
 import 'package:chessboard_explorer/models/opening_book.dart';
 import 'package:chessboard_explorer/screens/game_collections_screen.dart';
 import 'package:chessboard_explorer/widgets/mini_chessboard.dart';
+import 'package:chessboard_explorer/widgets/variation_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
@@ -159,8 +160,8 @@ void main() {
     await tester.tap(find.text("King's Knight Opening"));
     await tester.pumpAndSettle();
     await tester.tap(find.text("Studia l'apertura e le varianti"));
-    await tester.pumpAndSettle();
-    expect(find.text('Altre aperture che nascono da qui'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await waitFor(tester, find.byType(VariationCard));
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('1. e4 e5 2. Nf3'));

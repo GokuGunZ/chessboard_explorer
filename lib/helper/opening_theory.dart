@@ -3,13 +3,23 @@ import 'package:chessboard_explorer/helper/position_helper.dart';
 import 'package:chessboard_explorer/models/opening_book.dart';
 import 'package:flutter/foundation.dart';
 
+typedef _Theory = ({
+  Map<String, Map<String, int>> next,
+  Map<String, List<(int, int)>> passing,
+});
+
 /// Le posizioni attraversate dalle linee dell'elenco e le mosse con cui
 /// proseguono, qualunque sia l'ordine con cui ci si arriva.
 class OpeningTheory {
   // Per ogni posizione, quante linee dell'elenco proseguono con ogni mossa
   final Map<String, Map<String, int>> _next;
 
-  const OpeningTheory._(this._next);
+  // Per ogni posizione, quali linee ci passano e dopo quante semimosse
+  final Map<String, List<(int, int)>> _passing;
+
+  OpeningTheory._(_Theory theory)
+    : _next = theory.next,
+      _passing = theory.passing;
 
   static Future<OpeningTheory>? _loading;
 
@@ -25,6 +35,10 @@ class OpeningTheory {
   factory OpeningTheory.of(Iterable<List<String>> lines) =>
       OpeningTheory._(_build(lines.toList()));
 
+  /// Le linee dell'elenco, per indice, che passano da una posizione e la
+  /// semimossa a cui ci arrivano.
+  List<(int, int)> passing(String key) => _passing[key] ?? const [];
+
   Iterable<String> get positions => _next.keys;
 
   /// Le mosse note, prima quelle su cui l'elenco ha più linee.
@@ -34,15 +48,18 @@ class OpeningTheory {
     return [for (final move in moves) move.key];
   }
 
-  static Map<String, Map<String, int>> _build(List<List<String>> lines) {
-    final sorted = [...lines]
-      ..sort((a, b) => a.join(' ').compareTo(b.join(' ')));
+  static _Theory _build(List<List<String>> lines) {
+    final names = [for (final line in lines) line.join(' ')];
+    final sorted = [for (var i = 0; i < lines.length; i++) i]
+      ..sort((a, b) => names[a].compareTo(names[b]));
+    final passing = <String, List<(int, int)>>{};
     final next = <String, Map<String, int>>{initialPositionKey: {}};
     // In ordine alfabetico ogni linea riparte dal tratto comune alla precedente
     final game = ch.Chess();
     final keys = [initialPositionKey];
     var previous = const <String>[];
-    for (final line in sorted) {
+    for (final index in sorted) {
+      final line = lines[index];
       var common = 0;
       while (common < line.length &&
           common < previous.length &&
@@ -59,11 +76,14 @@ class OpeningTheory {
         keys.add(positionKey(game.fen));
         next.putIfAbsent(keys.last, () => {});
       }
+      for (var i = 0; i <= line.length; i++) {
+        passing.putIfAbsent(keys[i], () => []).add((index, i));
+      }
       for (var i = 0; i < line.length; i++) {
         next[keys[i]]!.update(line[i], (n) => n + 1, ifAbsent: () => 1);
       }
       previous = line;
     }
-    return next;
+    return (next: next, passing: passing);
   }
 }
