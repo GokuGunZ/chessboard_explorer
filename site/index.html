@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Esplora le mosse degli scacchi come una mappa di posizioni. App per Android.">
+  <title>Chessboard Explorer</title>
+  <link rel="icon" href="icon.png">
+  <style>
+    :root { color-scheme: light dark; --accent: #8a5220; --on-accent: #fff; --bg: #e6ebee; --card: #fff; --text: #22292d; }
+    @media (prefers-color-scheme: dark) {
+      :root { --accent: #e3a971; --on-accent: #22180f; --bg: #161b1e; --card: #232b2f; --text: #e9eef0; }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px;
+      background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, sans-serif; }
+    main { width: 100%; max-width: 460px; background: var(--card); border-radius: 20px; padding: 32px 26px; }
+    .icon { display: block; width: 88px; height: 88px; padding: 8px; border-radius: 20px; background: #fff; border: 1px solid #b0bec5; }
+    h1 { margin: 16px 0 4px; font-size: 30px; line-height: 1.2; color: var(--accent); }
+    h2 { font-size: 20px; margin: 28px 0 8px; }
+    .button { display: block; margin: 22px 0 8px; padding: 14px; border-radius: 12px; text-align: center;
+      background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+    .notice { margin: 20px 0 0; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--accent); }
+    .notice a { color: var(--accent); }
+    ul { padding-left: 22px; }
+    li { margin: 6px 0; }
+    small { opacity: .8; }
+    .link { margin: 14px 0 0; padding: 6px 0; border: 0; background: none; color: var(--accent);
+      font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+    dialog { width: calc(100% - 32px); max-width: 420px; padding: 22px; border: 0; border-radius: 20px;
+      background: var(--card); color: var(--text); }
+    dialog::backdrop { background: rgba(0, 0, 0, .55); }
+    dialog h2 { margin-top: 0; }
+    dialog ul { list-style: none; margin: 16px 0; padding: 0; }
+    dialog li a { display: block; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 12px;
+      color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+    dialog li small { display: block; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="icon" src="icon.png" alt="">
+    <h1>Chessboard Explorer</h1>
+    <p>Esplora le mosse degli scacchi come una mappa di posizioni.</p>
+
+    <p class="notice" id="release-status" role="status">Controllo se c'è una versione da scaricare…</p>
+    <div id="release" hidden>
+      <a class="button" href="https://github.com/GokuGunZ/chessboard_explorer/releases/latest/download/app-release.apk">Scarica per Android</a>
+      <small>Il telefono può chiederti di autorizzare l'installazione da questa fonte.</small>
+    </div>
+    <noscript>
+      <p><a href="https://github.com/GokuGunZ/chessboard_explorer/releases">Vedi le versioni su GitHub</a></p>
+      <style>#release-status, #test-open { display: none; }</style>
+    </noscript>
+
+    <button class="link" id="test-open" type="button">Scarica l'ultima versione di test</button>
+
+    <h2>Cosa puoi fare</h2>
+    <ul>
+      <li>Muovere i pezzi sulla scacchiera e vedere ogni mossa diventare un ramo del grafo.</li>
+      <li>Toccare un punto del grafo per tornare a quella posizione.</li>
+      <li>Salvare le tue esplorazioni e riprenderle quando vuoi.</li>
+    </ul>
+    <small>Le esplorazioni restano sul tuo telefono.</small>
+  </main>
+
+  <dialog id="test-dialog" aria-labelledby="test-title">
+    <h2 id="test-title">Versioni di test</h2>
+    <small>Si installa accanto all'app normale, come "Chessboard Test", e tiene i suoi dati separati. Può avere difetti.</small>
+    <p id="test-status" role="status"></p>
+    <ul id="test-list"></ul>
+    <button class="link" id="test-close" type="button">Chiudi</button>
+  </dialog>
+  <script>
+    var api = 'https://api.github.com/repos/GokuGunZ/chessboard_explorer/releases';
+
+    // The main button shows up only once a real release carries the APK it links to.
+    (async function () {
+      var status = document.getElementById('release-status');
+      try {
+        var answer = await fetch(api + '/latest');
+        if (!answer.ok && answer.status !== 404) throw new Error(answer.status);
+        var ready = answer.ok && (await answer.json()).assets
+          .some(function (a) { return a.name === 'app-release.apk'; });
+        if (ready) {
+          document.getElementById('release').hidden = false;
+          status.hidden = true;
+        } else {
+          status.textContent = 'La prima versione non è ancora uscita. Torna a trovarci tra poco.';
+        }
+      } catch (e) {
+        var link = document.createElement('a');
+        link.href = 'https://github.com/GokuGunZ/chessboard_explorer/releases';
+        link.textContent = 'guarda le versioni su GitHub';
+        status.replaceChildren('Non riesco a controllare se c\'è una versione da scaricare. Ricarica la pagina o ', link, '.');
+      }
+    })();
+
+    // The last three pushes to the test branch: build_test_apk.yaml publishes each one
+    // as a pre-release tagged test-<number>.
+    (function () {
+      var dialog = document.getElementById('test-dialog');
+      var status = document.getElementById('test-status');
+      var list = document.getElementById('test-list');
+
+      function apkOf(release) {
+        return release.assets.find(function (a) { return a.name.endsWith('.apk'); });
+      }
+
+      function item(release) {
+        var link = document.createElement('a');
+        var when = document.createElement('small');
+        link.href = apkOf(release).browser_download_url;
+        link.textContent = release.name || release.tag_name;
+        when.textContent = new Date(release.published_at)
+          .toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' });
+        link.append(when);
+        var li = document.createElement('li');
+        li.append(link);
+        return li;
+      }
+
+      async function load() {
+        status.textContent = 'Carico le versioni…';
+        list.replaceChildren();
+        try {
+          var answer = await fetch(api + '?per_page=30');
+          if (!answer.ok) throw new Error(answer.status);
+          var builds = (await answer.json())
+            .filter(function (r) { return r.prerelease && /^test-\d+$/.test(r.tag_name) && apkOf(r); })
+            .sort(function (a, b) { return b.tag_name.slice(5) - a.tag_name.slice(5); })
+            .slice(0, 3);
+          list.replaceChildren.apply(list, builds.map(item));
+          status.textContent = builds.length ? 'Tocca una versione per scaricarla.' : 'Nessuna versione di test disponibile.';
+        } catch (e) {
+          status.textContent = 'Non riesco a leggere le versioni. Controlla la connessione e riprova tra poco.';
+        }
+      }
+
+      document.getElementById('test-open').addEventListener('click', function () { dialog.showModal(); load(); });
+      document.getElementById('test-close').addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+    })();
+  </script>
+</body>
+</html>
