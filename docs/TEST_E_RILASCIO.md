@@ -10,10 +10,17 @@
 6. **Tag `vX.Y.Z` su `main`**: GitHub pubblica la release con l'APK firmato.
 
 A ogni push su `test` GitHub esegue analisi e test e crea lo stesso APK di prova
-(artefatto `chessboard-test-apk`). Ha una firma diversa da quello compilato sul PC: per
+(artefatto `chessboard-test-apk`), poi lo pubblica come pre-release `test-<numero>`: restano le
+ultime tre, elencate nella pagina di download. Ha una firma diversa da quello compilato sul PC: per
 passare dall'uno all'altro il telefono chiede di disinstallare, e i dati di prova si perdono.
 
 Flutter 3.38.5, come nei workflow. Se non è nel PATH: variabile `FLUTTER`.
+
+## Pagina di download
+
+`site/` è pubblicata su https://gokugunz.github.io/chessboard_explorer da `deploy-site.yml`, a ogni
+push su `main` che la modifica. Richiede Settings > Pages > Source: GitHub Actions. Il pulsante
+principale compare solo quando esiste una release `vX.Y.Z` con `app-release.apk`.
 
 ## Firma
 
