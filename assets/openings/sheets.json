@@ -17,12 +17,30 @@
         "Accettare una posizione un po' più stretta ma senza debolezze."
       ],
       "branches": [
-        {"opening": "Caro-Kann Defense: Advance Variation", "idea": "Centro chiuso: il Bianco prende spazio, il Nero sviluppa l'alfiere e attacca con ...c5."},
-        {"opening": "Caro-Kann Defense: Exchange Variation", "idea": "Il Bianco usa la colonna e, il Nero la colonna c. Piani chiari per entrambi."},
-        {"opening": "Caro-Kann Defense: Panov Attack", "idea": "Dopo il cambio, 4. c4 apre il gioco. Spesso il Bianco resta con un pedone isolato in d4."},
-        {"opening": "Caro-Kann Defense: Main Line", "idea": "Il Bianco difende e4 con il cavallo e il Nero cambia. È la strada tradizionale."},
-        {"opening": "Caro-Kann Defense: Maróczy Variation", "idea": "Detta anche Fantasy: il Bianco difende e4 con il pedone f, ma indebolisce il proprio re."},
-        {"opening": "Caro-Kann Defense: Two Knights Attack", "idea": "Il Bianco sviluppa i due cavalli e rimanda la scelta sul pedone d."}
+        {
+          "opening": "Caro-Kann Defense: Advance Variation",
+          "idea": "Centro chiuso: il Bianco prende spazio, il Nero sviluppa l'alfiere e attacca con ...c5."
+        },
+        {
+          "opening": "Caro-Kann Defense: Exchange Variation",
+          "idea": "Il Bianco usa la colonna e, il Nero la colonna c. Piani chiari per entrambi."
+        },
+        {
+          "opening": "Caro-Kann Defense: Panov Attack",
+          "idea": "Dopo il cambio, 4. c4 apre il gioco. Spesso il Bianco resta con un pedone isolato in d4."
+        },
+        {
+          "opening": "Caro-Kann Defense: Main Line",
+          "idea": "Il Bianco difende e4 con il cavallo e il Nero cambia. È la strada tradizionale."
+        },
+        {
+          "opening": "Caro-Kann Defense: Maróczy Variation",
+          "idea": "Detta anche Fantasy: il Bianco difende e4 con il pedone f, ma indebolisce il proprio re."
+        },
+        {
+          "opening": "Caro-Kann Defense: Two Knights Attack",
+          "idea": "Il Bianco sviluppa i due cavalli e rimanda la scelta sul pedone d."
+        }
       ],
       "mistakes": [],
       "source": "1._e4/1...c6"
@@ -70,7 +88,10 @@
         "Avanzare i pedoni a e b per indebolire quelli bianchi: è l'attacco di minoranza."
       ],
       "branches": [
-        {"opening": "Caro-Kann Defense: Panov Attack", "idea": "4. c4 al posto di 4. Bd3: il Bianco rinuncia alla calma e apre il gioco."}
+        {
+          "opening": "Caro-Kann Defense: Panov Attack",
+          "idea": "4. c4 al posto di 4. Bd3: il Bianco rinuncia alla calma e apre il gioco."
+        }
       ],
       "mistakes": [
         {
@@ -115,9 +136,18 @@
         "Completare lo sviluppo e preparare ...c5 contro d4."
       ],
       "branches": [
-        {"opening": "Caro-Kann Defense: Classical Variation", "idea": "L'alfiere esce subito e attacca il cavallo."},
-        {"opening": "Caro-Kann Defense: Karpov Variation", "idea": "Il Nero prepara ...Ngf6 per riprendere con l'altro cavallo."},
-        {"opening": "Caro-Kann Defense: Tartakower Variation", "idea": "Il Nero accetta i pedoni doppiati sulla colonna f in cambio di sviluppo facile."}
+        {
+          "opening": "Caro-Kann Defense: Classical Variation",
+          "idea": "L'alfiere esce subito e attacca il cavallo."
+        },
+        {
+          "opening": "Caro-Kann Defense: Karpov Variation",
+          "idea": "Il Nero prepara ...Ngf6 per riprendere con l'altro cavallo."
+        },
+        {
+          "opening": "Caro-Kann Defense: Tartakower Variation",
+          "idea": "Il Nero accetta i pedoni doppiati sulla colonna f in cambio di sviluppo facile."
+        }
       ],
       "mistakes": [],
       "source": "1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4"
@@ -260,6 +290,963 @@
         }
       ],
       "source": "1._e4/1...c6/2._Nc3"
+    },
+    {
+      "opening": "Ruy Lopez",
+      "moves": "e4 e5 Nf3 Nc6 Bb5",
+      "evaluation": 15,
+      "summary": "È una delle aperture più antiche e giocate. L'alfiere in b5 preme sul cavallo c6, che difende e5. La minaccia sul pedone non è immediata: il Bianco punta a sviluppare in fretta, arroccare e costruire il centro con c3 e d4.",
+      "structure": "Un pedone a testa al centro, e4 contro e5. Il Bianco vuole aggiungere d4, sostenuto da c3; il Nero vuole tenere e5.",
+      "white": [
+        "Arroccare presto e difendere e4 con Re1.",
+        "Preparare d4 con c3.",
+        "Mantenere la pressione sul cavallo in c6."
+      ],
+      "black": [
+        "Scegliere subito: chiedere all'alfiere cosa vuole fare con 3...a6, oppure sviluppare con 3...Nf6.",
+        "Tenere il pedone e5 e arroccare.",
+        "Liberarsi della pressione con ...b5 quando serve."
+      ],
+      "branches": [
+        {
+          "opening": "Ruy Lopez: Morphy Defense",
+          "idea": "3...a6 costringe l'alfiere a decidere: prendere o ritirarsi. È la risposta più giocata."
+        },
+        {
+          "opening": "Ruy Lopez: Berlin Defense",
+          "idea": "3...Nf6 attacca subito e4. Solida, con molte patte ad alto livello."
+        },
+        {
+          "opening": "Ruy Lopez: Steinitz Defense",
+          "idea": "3...d6 difende e5, ma lascia il Nero un po' passivo."
+        }
+      ],
+      "mistakes": [],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5"
+    },
+    {
+      "opening": "Ruy Lopez: Morphy Defense",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6",
+      "evaluation": 21,
+      "summary": "Il Nero chiede all'alfiere di decidere. Con 4. Bxc6 il Bianco cambia; con 4. Ba4, più giocata, mantiene la pressione. In cambio il Nero può scacciare l'alfiere con ...b5 quando vuole.",
+      "structure": "I pedoni centrali sono ancora e4 contro e5. I pedoni neri a e b possono avanzare e guadagnare spazio sul lato di donna.",
+      "white": [
+        "Con 4. Ba4 conservare l'alfiere e la pressione.",
+        "Arroccare, poi c3 e d4."
+      ],
+      "black": [
+        "Sviluppare con ...Nf6 attaccando e4.",
+        "Tenere pronta la spinta ...b5."
+      ],
+      "branches": [
+        {
+          "opening": "Ruy Lopez: Closed",
+          "idea": "Il Nero sviluppa con calma l'alfiere in e7 e il centro resta chiuso."
+        },
+        {
+          "opening": "Ruy Lopez: Open",
+          "idea": "Il Nero prende in e4 e accetta un gioco più aperto."
+        },
+        {
+          "opening": "Ruy Lopez: Exchange Variation",
+          "idea": "Il Bianco cambia subito in c6 e rovina i pedoni neri."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "L'arca di Noè",
+          "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4 c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4",
+          "ply": 15,
+          "text": "Il Bianco riprende in d4 con la donna e il Nero la scaccia guadagnando tempo. Alla fine ...c4 chiude l'alfiere in b3 fra i pedoni. Meglio non riprendere in d4 con la donna."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6"
+    },
+    {
+      "opening": "Ruy Lopez: Closed",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7",
+      "evaluation": 24,
+      "summary": "È la linea principale. L'alfiere in e7 sembra modesto, ma protegge il re sulla colonna e. Ora il Nero minaccia davvero di prendere in e4 dopo ...b5, quindi il Bianco difende di solito con 6. Re1.",
+      "structure": "Centro teso: e4 contro e5, con il Bianco che prepara d4. La posizione resta chiusa a lungo e si manovra con i pezzi.",
+      "white": [
+        "Difendere e4 con 6. Re1.",
+        "Costruire il centro con c3 e d4."
+      ],
+      "black": [
+        "Scacciare l'alfiere con ...b5 e difendere e5 con ...d6.",
+        "Arroccare e tenere il centro."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Arroccare senza difendere e5",
+          "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 O-O Bxc6 dxc6 Nxe5",
+          "ply": 12,
+          "text": "Dopo 6. Re1 il pedone e4 è difeso e quindi e5 è davvero in pericolo. Se il Nero arrocca subito perde un pedone. Prima serve 6...b5 o 6...d6."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Ba4/4...Nf6/5._O-O/5...Be7"
+    },
+    {
+      "opening": "Ruy Lopez: Open",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4",
+      "evaluation": 17,
+      "summary": "Il Nero prende il pedone e4, ma il suo re è ancora al centro e il Bianco lo recupera. La linea principale è 6. d4 b5 7. Bb3 d5 8. dxe5.",
+      "structure": "Dopo 8. dxe5 il Bianco ha un pedone avanzato in e5, il Nero un pedone in d5 che sostiene il cavallo in e4.",
+      "white": [
+        "Aprire il gioco con 6. d4.",
+        "Recuperare il pedone in e5 e mettere alla prova il cavallo in e4."
+      ],
+      "black": [
+        "Tenere il cavallo attivo al centro.",
+        "Sostenerlo con ...d5 e sviluppare in fretta."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Prendere anche in d4",
+          "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 exd4 Re1 d5 Nxd4",
+          "ply": 12,
+          "text": "Con 6...exd4 il Nero apre la colonna e davanti al proprio re. Dopo 7. Re1 il cavallo è inchiodato. Meglio 6...b5."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Ba4/4...Nf6/5._O-O/5...Nxe4"
+    },
+    {
+      "opening": "Ruy Lopez: Exchange Variation",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6",
+      "evaluation": 0,
+      "summary": "Il Bianco cede l'alfiere per eliminare il cavallo che difendeva e5. Il Nero resta con due pedoni sulla colonna c, ma ha la coppia degli alfieri e linee aperte.",
+      "structure": "Il Nero ha i pedoni doppiati sulla colonna c. Dopo d4 e il cambio al centro, il Bianco ha un pedone in più sul lato di re: nei finali può contare.",
+      "white": [
+        "Arroccare o giocare Nc3 prima di pensare a e5.",
+        "Giocare d4 e semplificare verso il finale."
+      ],
+      "black": [
+        "Usare la coppia degli alfieri.",
+        "Sviluppare la donna e l'alfiere c8 sulle linee aperte."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Prendere subito in e5",
+          "moves": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+",
+          "ply": 9,
+          "text": "Il pedone e5 sembra indifeso, ma 5...Qd4 attacca insieme il cavallo e il pedone e4: il Nero lo riprende e sta bene. Prima serve difendere e4, per esempio con 5. O-O."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Bxc6"
+    },
+    {
+      "opening": "Ruy Lopez: Berlin Defense",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6",
+      "evaluation": 17,
+      "summary": "Il Nero sviluppa e attacca e4, perché e5 non è ancora in pericolo. È famosa per la solidità: molte linee portano presto a un finale pari. Il Bianco può evitarle con 4. d3.",
+      "structure": "Dopo 4. O-O Nxe4 le colonne centrali si aprono e si cambiano molti pezzi. Con 4. d3 invece il centro resta e4 contro e5.",
+      "white": [
+        "Con 4. O-O invitare il Nero a prendere in e4 e recuperare il pedone sulla colonna e.",
+        "Con 4. d3 tenere più pezzi in gioco."
+      ],
+      "black": [
+        "Sviluppare e arroccare in fretta.",
+        "Contro 4. d3, giocare 4...Bc5."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Prendere in e5 dopo 4...Bc5",
+          "moves": "e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Bc5 Bxc6 dxc6 Nxe5 Qd4",
+          "ply": 11,
+          "text": "Dopo 6. Nxe5 la donna in d4 attacca il cavallo e minaccia matto in f2. Il Bianco perde il cavallo."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...Nf6"
+    },
+    {
+      "opening": "Ruy Lopez: Steinitz Defense",
+      "moves": "e4 e5 Nf3 Nc6 Bb5 d6",
+      "evaluation": 39,
+      "summary": "Il Nero difende e5 con un pedone. È naturale e comune tra dilettanti, ma passiva: il pedone d6 chiude l'alfiere f8 e il cavallo c6 resta inchiodato.",
+      "structure": "Catena nera d6-e5 contro e4. Il Bianco attacca subito e5 con d4.",
+      "white": [
+        "Giocare 4. d4 e mettere e5 sotto pressione.",
+        "Usare lo spazio in più."
+      ],
+      "black": [
+        "Togliere l'inchiodatura con ...Bd7.",
+        "Oppure cambiare in d4 e completare lo sviluppo."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...d6"
+    },
+    {
+      "opening": "Nimzowitsch Defense",
+      "moves": "e4 Nc6",
+      "evaluation": 44,
+      "summary": "Il Nero sviluppa un cavallo e rimanda la lotta al centro: lascia avanzare il Bianco per attaccarlo dopo. È poco comune, quindi spesso porta fuori dalle linee conosciute. Il cavallo in c6 però ostacola il pedone c.",
+      "structure": "Il Bianco può occupare il centro con e4 e d4. Il Nero lo colpisce con ...d5 o ...e5.",
+      "white": [
+        "Occupare il centro con 2. d4.",
+        "Oppure giocare 2. Nf3, che impedisce molte idee originali del Nero."
+      ],
+      "black": [
+        "Attaccare il centro con ...d5 o ...e5.",
+        "Dopo e5 del Bianco, portare fuori l'alfiere in f5 prima di ...e6."
+      ],
+      "branches": [
+        {
+          "opening": "Nimzowitsch Defense: Scandinavian Variation",
+          "idea": "2. d4 d5 attacca subito e4."
+        },
+        {
+          "opening": "Nimzowitsch Defense: Kennedy Variation",
+          "idea": "2. d4 e5 attacca d4 e può portare alla Scozzese."
+        },
+        {
+          "opening": "Nimzowitsch Defense: Declined Variation",
+          "idea": "2. Nf3: con 2...e5 si torna alle aperture aperte."
+        }
+      ],
+      "mistakes": [],
+      "source": "1._e4/1...Nc6"
+    },
+    {
+      "opening": "Nimzowitsch Defense: Scandinavian Variation",
+      "moves": "e4 Nc6 d4 d5",
+      "evaluation": 53,
+      "summary": "Il Nero contesta il centro. Il Bianco può chiudere con 3. e5, cambiare con 3. exd5 o tenere la tensione con 3. Nc3.",
+      "structure": "Con 3. e5 nasce una catena d4-e5 come nella Francese, ma l'alfiere nero in c8 può ancora uscire. Con il cambio il gioco si apre.",
+      "white": [
+        "Con 3. e5 prendere spazio.",
+        "Con 3. exd5 semplificare e sviluppare."
+      ],
+      "black": [
+        "Dopo 3. e5 giocare ...Bf5 e poi ...e6.",
+        "Dopo 3. exd5 Qxd5 premere sul pedone d4."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Attaccare la donna e perdere d4",
+          "moves": "e4 Nc6 d4 d5 exd5 Qxd5 Nc3 Qxd4",
+          "ply": 7,
+          "text": "Nella Scandinava Nc3 guadagna tempo sulla donna. Qui il cavallo in c6 attacca già d4, quindi la donna prende il pedone. Meglio prima 4. Nf3."
+        }
+      ],
+      "source": "1._e4/1...Nc6/2._d4/2...d5"
+    },
+    {
+      "opening": "Nimzowitsch Defense: Kennedy Variation",
+      "moves": "e4 Nc6 d4 e5",
+      "evaluation": 69,
+      "summary": "Il Nero attacca d4 con pedone e cavallo. Le risposte più scomode sono 3. d5, che prende spazio, e 3. dxe5, che semplifica. Con 3. Nf3 si arriva alla Scozzese.",
+      "structure": "Con 3. d5 il centro si chiude e il Bianco ha più spazio. Con 3. dxe5 Nxe5 il pedone d bianco e quello e nero spariscono.",
+      "white": [
+        "Guadagnare spazio e tempo con 3. d5.",
+        "Oppure cambiare in e5 e sviluppare con Nf3."
+      ],
+      "black": [
+        "Dopo 3. d5 riportare il cavallo in e7 e poi in g6.",
+        "Dopo 3. dxe5 riprendere e sviluppare in fretta."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Saltare in d4 con il cavallo",
+          "moves": "e4 Nc6 d4 e5 d5 Nd4 c3 Nb5 Bxb5",
+          "ply": 6,
+          "text": "Dopo 3. d5 il cavallo sembra attivo in d4, ma 4. c3 lo attacca e non ha più case sicure. Meglio 3...Nce7."
+        }
+      ],
+      "source": "1._e4/1...Nc6/2._d4/2...e5"
+    },
+    {
+      "opening": "Nimzowitsch Defense: Declined Variation",
+      "moves": "e4 Nc6 Nf3",
+      "evaluation": 10,
+      "summary": "Il Bianco sviluppa senza occupare subito il centro. Con 2...e5 il Nero entra nelle aperture aperte, come Italiana e Spagnola. Per restare fuori può giocare 2...d6.",
+      "structure": "Il centro è ancora da decidere: dipende dalla seconda mossa del Nero.",
+      "white": [
+        "Sviluppo naturale, pronto a giocare d4.",
+        "Essere pronti a passare a Italiana o Spagnola."
+      ],
+      "black": [
+        "Con 2...e5 scegliere una struttura classica.",
+        "Con 2...d6 tenere il gioco su strade meno note."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...Nc6/2._Nf3"
+    },
+    {
+      "opening": "Italian Game",
+      "moves": "e4 e5 Nf3 Nc6 Bc4",
+      "evaluation": 7,
+      "summary": "L'alfiere in c4 controlla d5 e guarda f7, il punto più debole del Nero. Il Bianco è già pronto ad arroccare. Può scegliere tra gioco tranquillo con d3 e gioco aperto con c3 e d4.",
+      "structure": "Un pedone a testa al centro, e4 contro e5. Il Bianco decide se restare con d3 o preparare d4 con c3.",
+      "white": [
+        "Arroccare presto.",
+        "Premere su f7, senza attaccare prima di aver sviluppato.",
+        "Costruire il centro con c3 e d4."
+      ],
+      "black": [
+        "Scegliere tra 3...Bc5 e 3...Nf6.",
+        "Tenere d'occhio la casa g5, da cui il cavallo bianco attacca f7.",
+        "Cercare ...d5 per liberarsi."
+      ],
+      "branches": [
+        {
+          "opening": "Italian Game: Giuoco Piano",
+          "idea": "3...Bc5: la donna controlla ancora g5. Gioco più posizionale."
+        },
+        {
+          "opening": "Italian Game: Two Knights Defense",
+          "idea": "3...Nf6 attacca e4, ma permette 4. Ng5. Gioco più tattico."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "La trappola di 3...Nd4",
+          "moves": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3",
+          "ply": 7,
+          "text": "Il Nero lascia apposta il pedone e5. Se il Bianco lo prende, 4...Qg5 attacca cavallo e pedone g2; con 5. Nxf7 si arriva al matto. Meglio 4. Nxd4 oppure 4. O-O."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4"
+    },
+    {
+      "opening": "Italian Game: Giuoco Piano",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5",
+      "evaluation": 20,
+      "summary": "Il nome significa gioco tranquillo. Sviluppando prima l'alfiere, il Nero tiene g5 sotto controllo della donna ed evita gli attacchi con Ng5. Il Bianco sceglie tra c3 con d4 e il più lento d3.",
+      "structure": "e4 contro e5, con i due alfieri puntati su f7 e f2. Dopo c3 e d4 il centro si apre; con d3 resta stabile.",
+      "white": [
+        "Giocare c3 per preparare d4.",
+        "Oppure d3, arrocco e manovre lente."
+      ],
+      "black": [
+        "Sviluppare ...Nf6 e arroccare.",
+        "Quando il Bianco apre il centro, rispondere con ...d5."
+      ],
+      "branches": [
+        {
+          "opening": "Italian Game: Giuoco Pianissimo",
+          "idea": "4. d3: sviluppo calmo, il centro resta chiuso."
+        },
+        {
+          "opening": "Italian Game: Classical Variation",
+          "idea": "4. c3 prepara d4 e un centro forte."
+        },
+        {
+          "opening": "Italian Game: Evans Gambit",
+          "idea": "4. b4 offre un pedone per guadagnare tempo."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Ritirare l'alfiere invece di dare scacco",
+          "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb6 d5 Ne7 e5",
+          "ply": 12,
+          "text": "Dopo 6. cxd4 l'alfiere è attaccato. Se si ritira in b6 i pedoni bianchi avanzano e scacciano i cavalli. Meglio lo scacco 6...Bb4+."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5"
+    },
+    {
+      "opening": "Italian Game: Evans Gambit",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Bc5 b4",
+      "evaluation": 0,
+      "summary": "Il Bianco offre il pedone b per allontanare l'alfiere dal centro. Dopo 4...Bxb4 5. c3 guadagna un tempo per giocare d4. Era una delle aperture preferite dell'Ottocento.",
+      "structure": "Il Nero ha un pedone in più; il Bianco ha il centro, le linee aperte e uno sviluppo più veloce.",
+      "white": [
+        "Dopo c3 occupare il centro con d4.",
+        "Arroccare e portare la donna in b3, contro f7."
+      ],
+      "black": [
+        "Accettare e restituire il pedone al momento giusto.",
+        "Oppure rifiutare con 4...Bb6."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5/4._b4"
+    },
+    {
+      "opening": "Italian Game: Two Knights Defense",
+      "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+      "evaluation": 22,
+      "summary": "Il Nero contrattacca e4, ma toglie alla donna il controllo di g5. Il Bianco può difendere con calma con 4. d3 oppure attaccare f7 con 4. Ng5, molto comune tra dilettanti.",
+      "structure": "Con 4. d3 il centro resta e4 contro e5. Dopo 4. Ng5 d5 il Nero dà spesso un pedone in cambio di pezzi più attivi.",
+      "white": [
+        "4. d3 per una partita tranquilla.",
+        "4. Ng5 per attaccare subito f7."
+      ],
+      "black": [
+        "Contro 4. Ng5 rispondere 4...d5 e dopo 5. exd5 giocare 5...Na5.",
+        "Contro 4. Nc3 si può prendere in e4: dopo 5. Nxe4 d5 il Nero recupera il pezzo."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Non difendere f7",
+          "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 h6 Nxf7 Qe7 Nxh8",
+          "ply": 8,
+          "text": "Dopo 4. Ng5 il punto f7 è attaccato due volte. Scacciare il cavallo con 4...h6 non basta: 5. Nxf7 attacca donna e torre. Serve 4...d5."
+        },
+        {
+          "title": "Riprendere in d5 con il cavallo",
+          "moves": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7 Kxf7 Qf3+ Ke6 Nc3",
+          "ply": 10,
+          "text": "5...Nxd5 sembra naturale, ma permette il sacrificio in f7, detto fegatello: il re nero finisce al centro. Il Nero può reggere, ma difendersi è difficile. Meglio 5...Na5."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Nf6"
+    },
+    {
+      "opening": "Scotch Game",
+      "moves": "e4 e5 Nf3 Nc6 d4",
+      "evaluation": 7,
+      "summary": "Il Bianco apre subito il centro. Il Nero prende quasi sempre in d4 e il cavallo riprende. Ne nasce una partita aperta, con spazio per tutti i pezzi.",
+      "structure": "Spariscono il pedone d bianco e il pedone e nero. Il Bianco ha e4 e più spazio; il Nero ha la colonna e semiaperta.",
+      "white": [
+        "Sviluppare in fretta usando le linee aperte.",
+        "Tenere il pedone e4 e lo spazio in più."
+      ],
+      "black": [
+        "Attaccare subito il cavallo in d4 o il pedone e4, per non perdere tempo.",
+        "Sviluppare gli alfieri e arroccare."
+      ],
+      "branches": [
+        {
+          "opening": "Scotch Game: Classical Variation",
+          "idea": "4...Bc5 attacca il cavallo in d4."
+        },
+        {
+          "opening": "Scotch Game: Schmidt Variation",
+          "idea": "4...Nf6 attacca il pedone e4. È la risposta più comune."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Cambiare i cavalli in d4",
+          "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nxd4 Qxd4",
+          "ply": 8,
+          "text": "È una mossa molto comune, ma aiuta il Bianco: la donna arriva al centro e il Nero non ha un cavallo in c6 per scacciarla. Meglio 4...Nf6 o 4...Bc5."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._d4"
+    },
+    {
+      "opening": "Scotch Game: Classical Variation",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5",
+      "evaluation": 22,
+      "summary": "Il Nero sviluppa l'alfiere attaccando il cavallo. Il Bianco lo difende con 5. Be3, lo sposta con 5. Nb3 o cambia con 5. Nxc6.",
+      "structure": "Il Bianco ha il pedone e4, il Nero la colonna e semiaperta. L'alfiere in c5 punta verso f2.",
+      "white": [
+        "Con 5. Be3 difendere il cavallo e sviluppare.",
+        "Con 5. Nb3 guadagnare tempo sull'alfiere."
+      ],
+      "black": [
+        "Dopo 5. Be3 aumentare la pressione su d4 con ...Qf6.",
+        "Sviluppare l'altro cavallo in e7 e arroccare."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Ritirare il cavallo dopo 5...Qf6",
+          "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 Nf3 Bxe3 fxe3 Qxb2",
+          "ply": 11,
+          "text": "Se il cavallo lascia d4, il Nero cambia gli alfieri, rovina i pedoni e prende in b2. Meglio 6. c3, che difende il cavallo."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...exd4/4._Nxd4"
+    },
+    {
+      "opening": "Scotch Game: Schmidt Variation",
+      "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6",
+      "evaluation": 10,
+      "summary": "Il Nero attacca il pedone e4. Il Bianco può difenderlo con 5. Nc3, oppure giocare la linea principale 5. Nxc6 bxc6 6. e5, che scaccia il cavallo.",
+      "structure": "Dopo 5. Nxc6 bxc6 il Nero ha due pedoni sulla colonna c, ma controlla d5. Il pedone bianco in e5 dà spazio e può diventare un bersaglio.",
+      "white": [
+        "5. Nc3 per uno sviluppo semplice.",
+        "5. Nxc6 e 6. e5 per guadagnare spazio."
+      ],
+      "black": [
+        "Contro 5. Nc3 inchiodare il cavallo con 5...Bb4.",
+        "Contro 6. e5 attaccare il pedone con 6...Qe7."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Difendere e4 con l'alfiere",
+          "moves": "e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Bd3 Nxd4",
+          "ply": 9,
+          "text": "5. Bd3 difende e4, ma chiude la donna: il cavallo in d4 non è più difeso e il Nero lo prende. Meglio 5. Nc3."
+        }
+      ],
+      "source": "1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...exd4/4._Nxd4"
+    },
+    {
+      "opening": "Sicilian Defense",
+      "moves": "e4 c5",
+      "evaluation": 32,
+      "summary": "Il Nero controlla d4 con un pedone laterale invece di rispondere al centro. Ne nasce una partita asimmetrica, in cui entrambi giocano per vincere. Il prezzo per il Nero è uno sviluppo più lento.",
+      "structure": "Nella Siciliana aperta (2. Nf3 e 3. d4) il Nero cambia il pedone c con il pedone d bianco. Resta con due pedoni centrali contro uno e con la colonna c semiaperta.",
+      "white": [
+        "Aprire il gioco con 2. Nf3 e 3. d4 e sfruttare lo sviluppo più veloce.",
+        "Oppure evitare le linee principali con 2. c3 o 2. Nc3."
+      ],
+      "black": [
+        "Usare la colonna c.",
+        "Arrivare alla spinta ...d5, che di solito libera il gioco.",
+        "Non restare troppo indietro nello sviluppo."
+      ],
+      "branches": [
+        {
+          "opening": "Sicilian Defense: Najdorf Variation",
+          "idea": "5...a6: flessibile, la più studiata."
+        },
+        {
+          "opening": "Sicilian Defense: Dragon Variation",
+          "idea": "5...g6: l'alfiere in g7 domina la diagonale."
+        },
+        {
+          "opening": "Sicilian Defense: Alapin Variation",
+          "idea": "2. c3 prepara d4 ed evita la Siciliana aperta."
+        },
+        {
+          "opening": "Sicilian Defense: Closed",
+          "idea": "2. Nc3: il Bianco tiene chiuso il centro."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Prendere in e4 e perdere il cavallo",
+          "moves": "e4 c5 Nf3 d6 c3 Nf6 Be2 Nxe4 Qa4+",
+          "ply": 8,
+          "text": "Il pedone e4 sembra gratis, ma 5. Qa4+ dà scacco e attacca il cavallo in e4. Prima di prendere, controlla sempre questo scacco."
+        }
+      ],
+      "source": "1._e4/1...c5"
+    },
+    {
+      "opening": "Sicilian Defense: Najdorf Variation",
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6",
+      "evaluation": 25,
+      "summary": "Con ...a6 il Nero toglie la casa b5 ai pezzi bianchi e aspetta a scegliere la struttura. Può continuare con ...e5, ...e6 o ...b5. È molto rispettata ma richiede studio.",
+      "structure": "Il Nero ha i pedoni d6 ed e7 contro il pedone e4. Se gioca ...e5 guadagna spazio ma indebolisce d5.",
+      "white": [
+        "Sviluppare in fretta e attaccare: tra le mosse più note 6. Be3, 6. Bg5 e 6. Be2.",
+        "Usare la casa d5 se il Nero gioca ...e5."
+      ],
+      "black": [
+        "Scegliere tra ...e5 e ...e6 secondo la mossa del Bianco.",
+        "Espandersi con ...b5 e mettere l'alfiere in b7."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...c5/2._Nf3/2...d6/3._d4/3...cxd4/4._Nxd4/4...Nf6/5._Nc3/5...a6"
+    },
+    {
+      "opening": "Sicilian Defense: Dragon Variation",
+      "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6",
+      "evaluation": 50,
+      "summary": "L'alfiere va in g7 e preme sul centro e sul lato di donna. Contro 6. Be3 si arriva spesso ad arrocchi opposti: ognuno attacca il re dell'altro e ogni tempo conta.",
+      "structure": "I pedoni neri d6, e7, f7, g6 e h7 ricordano un drago. La spinta g6 dà forza all'alfiere, ma offre al Bianco un bersaglio per h4-h5.",
+      "white": [
+        "Giocare Be3, f3, Qd2 e arrocco lungo, poi avanzare il pedone h.",
+        "Oppure 6. Be2 e arrocco corto, più tranquillo."
+      ],
+      "black": [
+        "Attaccare sulla colonna c.",
+        "Tenere forte l'alfiere in g7."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Attaccare l'alfiere troppo presto",
+          "moves": "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Ng4 Bb5+ Bd7 Qxg4",
+          "ply": 12,
+          "text": "6...Ng4 vuole cambiare l'alfiere in e3, ma 7. Bb5+ è scacco e il cavallo in g4 resta indifeso. Meglio 6...Bg7."
+        }
+      ],
+      "source": "1._e4/1...c5/2._Nf3/2...d6/3._d4/3...cxd4/4._Nxd4/4...Nf6/5._Nc3/5...g6"
+    },
+    {
+      "opening": "Sicilian Defense: Alapin Variation",
+      "moves": "e4 c5 c3",
+      "evaluation": 0,
+      "summary": "Il Bianco prepara d4 per avere due pedoni al centro ed evitare le linee più studiate. Il difetto: il cavallo non può più andare in c3, e il Nero ne approfitta con 2...d5 o 2...Nf6.",
+      "structure": "Se il Nero non reagisce, il Bianco ottiene i pedoni e4 e d4. Dopo il cambio in d4 può restare con un pedone isolato.",
+      "white": [
+        "Giocare d4 e riprendere con il pedone c.",
+        "Sviluppare in fretta i pezzi."
+      ],
+      "black": [
+        "Reagire subito con 2...d5 o 2...Nf6.",
+        "Contro il pedone in d4, premere con i pezzi."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Il cavallo nel posto sbagliato",
+          "moves": "e4 c5 c3 Nf6 e5 Ne4 d3",
+          "ply": 6,
+          "text": "Dopo 3. e5 il cavallo deve andare in d5. In e4 viene chiuso da 4. d3 e non ha più case."
+        }
+      ],
+      "source": "1._e4/1...c5/2._c3"
+    },
+    {
+      "opening": "Sicilian Defense: Closed",
+      "moves": "e4 c5 Nc3",
+      "evaluation": 19,
+      "summary": "Il Bianco non cambia il pedone d e tiene chiusa la posizione. Di solito mette l'alfiere in g2, gioca d3 e prepara f4. Può anche rientrare nella Siciliana aperta.",
+      "structure": "Centro chiuso: e4 e d3 contro c5 e spesso d6. Il Bianco avanza sul lato di re, il Nero sul lato di donna.",
+      "white": [
+        "Giocare g3, Bg2 e d3.",
+        "Preparare f4 e attaccare sul lato di re."
+      ],
+      "black": [
+        "Sviluppare con ...Nc6, ...g6 e ...Bg7.",
+        "Avanzare i pedoni sul lato di donna."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...c5/2._Nc3"
+    },
+    {
+      "opening": "French Defense",
+      "moves": "e4 e6 d4 d5",
+      "evaluation": 38,
+      "summary": "Il Nero prepara ...d5 con il pedone e, così se il Bianco cambia può riprendere con un pedone. È solida, ma ha un prezzo chiaro: il pedone e6 chiude l'alfiere in c8.",
+      "structure": "Il Bianco ha d4 ed e4, il Nero d5 ed e6. Se il Bianco spinge in e5, il centro si chiude e il Nero attacca la base della catena con ...c5.",
+      "white": [
+        "Prendere spazio e usarlo sul lato di re.",
+        "Scegliere come trattare e4: spingere, cambiare o difendere."
+      ],
+      "black": [
+        "Attaccare d4 con ...c5.",
+        "Trovare un ruolo all'alfiere in c8, il pezzo problematico."
+      ],
+      "branches": [
+        {
+          "opening": "French Defense: Advance Variation",
+          "idea": "3. e5 chiude il centro e guadagna spazio."
+        },
+        {
+          "opening": "French Defense: Exchange Variation",
+          "idea": "3. exd5 rende la posizione simmetrica."
+        },
+        {
+          "opening": "French Defense: Tarrasch Variation",
+          "idea": "3. Nd2 difende e4 e lascia libero il pedone c."
+        },
+        {
+          "opening": "French Defense: Classical Variation",
+          "idea": "3. Nc3 Nf6 attacca ancora e4."
+        },
+        {
+          "opening": "French Defense: Winawer Variation",
+          "idea": "3. Nc3 Bb4 inchioda il cavallo. Gioco complesso."
+        }
+      ],
+      "mistakes": [],
+      "source": "1._e4/1...e6/2._d4/2...d5"
+    },
+    {
+      "opening": "French Defense: Advance Variation",
+      "moves": "e4 e6 d4 d5 e5",
+      "evaluation": 25,
+      "summary": "Il Bianco prende spazio e toglie al cavallo nero la casa f6. Il Nero reagisce subito con 3...c5. È la scelta più comune tra dilettanti.",
+      "structure": "Catena bianca d4-e5 contro catena nera d5-e6. La base bianca è d4: tutto ruota attorno a quel pedone.",
+      "white": [
+        "Sostenere d4 con c3 e Nf3.",
+        "Usare lo spazio sul lato di re."
+      ],
+      "black": [
+        "Giocare ...c5, ...Nc6 e ...Qb6 contro d4.",
+        "Cambiare o attivare l'alfiere in c8, per esempio con ...Bd7."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Prendere in d4 troppo presto",
+          "moves": "e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4 Nxd4 Qxd4 Bb5+",
+          "ply": 14,
+          "text": "Il pedone d4 sembra perso, ma dopo i cambi 9. Bb5+ è scacco e scopre la donna bianca su quella nera. Prima serve 7...Bd7."
+        }
+      ],
+      "source": "1._e4/1...e6/2._d4/2...d5/3._e5"
+    },
+    {
+      "opening": "French Defense: Exchange Variation",
+      "moves": "e4 e6 d4 d5 exd5 exd5",
+      "evaluation": 14,
+      "summary": "Il cambio apre la colonna e e libera l'alfiere nero in c8. La posizione è simmetrica e ha fama di portare alla patta, ma i pezzi restano tutti in gioco.",
+      "structure": "Pedoni simmetrici, d4 contro d5, con la colonna e aperta per entrambi.",
+      "white": [
+        "Sviluppare attivamente con Bd3 e Nf3.",
+        "Occupare la colonna e."
+      ],
+      "black": [
+        "Sviluppare liberamente: l'alfiere in c8 non è più chiuso.",
+        "Creare squilibrio, per esempio arroccando dal lato opposto."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...e6/2._d4/2...d5/3._exd5"
+    },
+    {
+      "opening": "French Defense: Tarrasch Variation",
+      "moves": "e4 e6 d4 d5 Nd2",
+      "evaluation": 10,
+      "summary": "Il Bianco difende e4 ed evita l'inchiodatura ...Bb4, perché può rispondere c3. In cambio il cavallo chiude per un po' l'alfiere in c1 e non preme su d5.",
+      "structure": "Con 3...Nf6 4. e5 il centro si chiude come nella variante di avanzata. Con 3...c5 si apre, e il Nero può restare con un pedone isolato in d5.",
+      "white": [
+        "Sostenere il centro con c3.",
+        "Se il Nero ha il pedone isolato, bloccarlo e attaccarlo."
+      ],
+      "black": [
+        "3...c5 per aprire il gioco.",
+        "3...Nf6 per provocare e5 e poi attaccare la catena con ...c5."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...e6/2._d4/2...d5/3._Nd2"
+    },
+    {
+      "opening": "French Defense: Classical Variation",
+      "moves": "e4 e6 d4 d5 Nc3 Nf6",
+      "evaluation": 32,
+      "summary": "Il Nero sviluppa e attacca e4 una seconda volta. Il Bianco spinge con 4. e5 oppure inchioda il cavallo con 4. Bg5.",
+      "structure": "Dopo 4. e5 Nfd7 il centro è chiuso: il Bianco sostiene e5 con f4, il Nero attacca d4 con ...c5.",
+      "white": [
+        "4. e5 e poi f4 per tenere lo spazio.",
+        "4. Bg5 per aumentare la pressione."
+      ],
+      "black": [
+        "Dopo 4. e5 ritirare il cavallo in d7 e giocare ...c5.",
+        "Dopo 4. Bg5 rispondere con ...Be7, ...dxe4 o ...Bb4."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Il cavallo salta in e4",
+          "moves": "e4 e6 d4 d5 Nc3 Nf6 e5 Ne4 Nxe4 dxe4",
+          "ply": 8,
+          "text": "Dopo 4. e5 il cavallo in e4 viene cambiato e il Nero resta con due pedoni sulla colonna e, da difendere. Non perde subito, ma è meglio 4...Nfd7."
+        }
+      ],
+      "source": "1._e4/1...e6/2._d4/2...d5/3._Nc3"
+    },
+    {
+      "opening": "French Defense: Winawer Variation",
+      "moves": "e4 e6 d4 d5 Nc3 Bb4",
+      "evaluation": 40,
+      "summary": "Il Nero inchioda il cavallo che difende e4. Di solito segue 4. e5 c5 5. a3 Bxc3+ 6. bxc3: il Nero cede l'alfiere migliore e in cambio rovina i pedoni bianchi. Partite difficili per entrambi.",
+      "structure": "Il Bianco ha pedoni doppiati sulla colonna c e più spazio sul lato di re. Il Nero preme sul lato di donna, ma le case scure sono indebolite.",
+      "white": [
+        "Dopo 6. bxc3 attaccare con 7. Qg4, contro g7.",
+        "Usare la coppia degli alfieri."
+      ],
+      "black": [
+        "Attaccare i pedoni doppiati e d4.",
+        "Sviluppare con ...Ne7 e tenere sicuro il lato di re."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...e6/2._d4/2...d5/3._Nc3/3...Bb4"
+    },
+    {
+      "opening": "Scandinavian Defense",
+      "moves": "e4 d5",
+      "evaluation": 54,
+      "summary": "Il Nero attacca subito e4. Il Bianco quasi sempre prende e si gioca una partita aperta, con idee semplici da ricordare. Il prezzo: se il Nero riprende con la donna, il Bianco sviluppa attaccandola.",
+      "structure": "Il Bianco perde il pedone e, il Nero il pedone d. Il Bianco può giocare d4 e avere più spazio; il Nero ha una struttura solida con ...c6 o ...e6.",
+      "white": [
+        "Prendere in d5 e sviluppare guadagnando tempo.",
+        "Giocare d4 e Nf3."
+      ],
+      "black": [
+        "Riprendere in d5 con la donna o preparare la ripresa con ...Nf6.",
+        "Portare fuori l'alfiere c8 prima di ...e6."
+      ],
+      "branches": [
+        {
+          "opening": "Scandinavian Defense: Main Line",
+          "idea": "2...Qxd5 3. Nc3 Qa5: la donna si mette al sicuro in a5."
+        },
+        {
+          "opening": "Scandinavian Defense: Modern Variation",
+          "idea": "2...Nf6: il Nero riprende dopo, con il cavallo."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Attaccare la donna con il pedone",
+          "moves": "e4 d5 exd5 Qxd5 c4 Qe4+ Be2 Qxg2",
+          "ply": 5,
+          "text": "3. c4 attacca la donna, ma 3...Qe4+ è scacco e vince un pedone. Meglio 3. Nc3."
+        }
+      ],
+      "source": "1._e4/1...d5"
+    },
+    {
+      "opening": "Scandinavian Defense: Main Line",
+      "moves": "e4 d5 exd5 Qxd5 Nc3 Qa5",
+      "evaluation": 57,
+      "summary": "Il cavallo attacca la donna, che va in a5: lì è difficile da scacciare e può inchiodare il cavallo in c3. Altre case sono d8, prudente, e d6, più attiva.",
+      "structure": "Il Bianco ha di solito il pedone d4 e più spazio. Il Nero mette i pedoni in c6 ed e6, con l'alfiere già fuori.",
+      "white": [
+        "Giocare d4, Nf3 e sviluppare in fretta.",
+        "Cercare di guadagnare altro tempo sulla donna."
+      ],
+      "black": [
+        "Sviluppare ...Nf6 e l'alfiere in f5 o g4.",
+        "Giocare ...c6, che dà alla donna una via di ritirata."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Rincorrere un pedone con la donna",
+          "moves": "e4 d5 exd5 Qxd5 Nc3 Qe6+ Be2 Qg6 Nf3 Qxg2 Rg1 Qh3 d4",
+          "ply": 10,
+          "text": "Con 3...Qe6+ e poi ...Qg6 il Nero vince il pedone g2, ma muove solo la donna. Il Bianco intanto ha messo in gioco quasi tutti i pezzi. Meglio 3...Qa5."
+        }
+      ],
+      "source": "1._e4/1...d5/2._exd5/2...Qxd5/3._Nc3"
+    },
+    {
+      "opening": "Scandinavian Defense: Modern Variation",
+      "moves": "e4 d5 exd5 Nf6",
+      "evaluation": 53,
+      "summary": "Il Nero sviluppa il cavallo e rimanda la ripresa, così la donna non viene attaccata. Il Bianco di solito restituisce il pedone con 3. d4. Con 3. c4 prova a tenerlo.",
+      "structure": "Dopo 3. d4 Nxd5 il Bianco ha più centro e può guadagnare spazio con c4. Il Nero ha pezzi attivi.",
+      "white": [
+        "3. d4, poi c4 per scacciare il cavallo.",
+        "Con 3. c4 c6 di solito giocare 4. d4 e passare alla Panov."
+      ],
+      "black": [
+        "Riprendere in d5 con il cavallo.",
+        "Contro 3. c4 offrire un pedone con 3...c6 per sviluppare in fretta."
+      ],
+      "branches": [],
+      "mistakes": [],
+      "source": "1._e4/1...d5/2._exd5/2...Nf6"
+    },
+    {
+      "opening": "Queen's Gambit",
+      "moves": "d4 d5 c4",
+      "evaluation": 9,
+      "summary": "Il Bianco offre il pedone c per togliere al Nero il controllo del centro. Non è un vero sacrificio: se il Nero prende, il pedone si recupera quasi sempre. Il Nero sceglie se accettare o difendere d5.",
+      "structure": "Il pedone c4 attacca d5. Se il Nero lo difende con e6 o c6 il centro resta teso; se prende, il Bianco ha più centro.",
+      "white": [
+        "Premere su d5 e sviluppare con Nc3 e Nf3.",
+        "Preparare e4 quando è possibile."
+      ],
+      "black": [
+        "Difendere d5 con un pedone, per riprendere al centro con un pedone.",
+        "Trovare una strada per l'alfiere in c8."
+      ],
+      "branches": [
+        {
+          "opening": "Queen's Gambit Declined",
+          "idea": "2...e6: solida, ma chiude l'alfiere in c8."
+        },
+        {
+          "opening": "Slav Defense",
+          "idea": "2...c6: difende d5 senza chiudere l'alfiere."
+        },
+        {
+          "opening": "Queen's Gambit Accepted",
+          "idea": "2...dxc4: il Nero cede il centro e sviluppa mentre il Bianco recupera il pedone."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Difendere d5 con il cavallo",
+          "moves": "d4 d5 c4 Nf6 cxd5 Nxd5 e4",
+          "ply": 4,
+          "text": "Con 2...Nf6 il Nero riprende in d5 con il cavallo, ma 4. e4 lo scaccia e il Bianco ha tutto il centro. Meglio 2...e6 o 2...c6."
+        }
+      ],
+      "source": "1._d4/1...d5/2._c4"
+    },
+    {
+      "opening": "Queen's Gambit Declined",
+      "moves": "d4 d5 c4 e6",
+      "evaluation": 17,
+      "summary": "Il Nero sostiene d5 e apre la strada all'alfiere in f8. È una delle difese più solide contro 1. d4. Il difetto è l'alfiere in c8, che resta chiuso dietro e6.",
+      "structure": "d4 e c4 contro d5 ed e6. Se il Bianco cambia in d5, il Nero riprende con il pedone e: il Bianco ha la colonna c, il Nero la colonna e.",
+      "white": [
+        "Sviluppare con Nc3, Nf3 e Bg5.",
+        "Dopo il cambio in d5, attaccare sul lato di donna."
+      ],
+      "black": [
+        "Preparare la spinta ...c5.",
+        "Prendere in c4 al momento giusto, per liberare l'alfiere c8."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Il pedone d5 è una trappola",
+          "moves": "d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8",
+          "ply": 11,
+          "text": "Il cavallo in f6 sembra inchiodato, quindi il Bianco prende in d5. Ma il Nero riprende lo stesso, dà scacco in b4 e recupera la donna con un pezzo in più."
+        }
+      ],
+      "source": "1._d4/1...d5/2._c4/2...e6"
+    },
+    {
+      "opening": "Queen's Gambit Accepted",
+      "moves": "d4 d5 c4 dxc4",
+      "evaluation": 28,
+      "summary": "Il Nero prende il pedone, ma non per tenerlo: usa il tempo che serve al Bianco per recuperarlo. La linea principale è 3. Nf3 Nf6 4. e3 e6 5. Bxc4.",
+      "structure": "Il Bianco ha più centro, con d4 e spesso e4. Il Nero lo attacca con ...c5 o ...e5.",
+      "white": [
+        "Recuperare il pedone c4 sviluppando l'alfiere.",
+        "Occupare il centro con e3 o subito con e4."
+      ],
+      "black": [
+        "Sviluppare in fretta e giocare ...c5.",
+        "Non cercare di tenere il pedone in c4."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "Voler tenere il pedone",
+          "moves": "d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5 Qf3",
+          "ply": 6,
+          "text": "Con 3...b5 il Nero difende c4, ma 4. a4 rompe i pedoni. Dopo 4...c6 5. axb5 cxb5 6. Qf3 la donna attacca la torre in a8 e il Nero perde materiale."
+        }
+      ],
+      "source": "1._d4/1...d5/2._c4/2...dxc4"
+    },
+    {
+      "opening": "Slav Defense",
+      "moves": "d4 d5 c4 c6",
+      "evaluation": 21,
+      "summary": "Il Nero difende d5 con il pedone c e lascia aperta la strada all'alfiere in c8. In cambio il cavallo perde la casa c6. È solida e spesso più attiva del Gambetto rifiutato.",
+      "structure": "d4 e c4 contro d5 e c6. Se si cambia in d5 la struttura è simmetrica, con la colonna c aperta.",
+      "white": [
+        "Sviluppare con Nf3 e Nc3.",
+        "Cambiare in d5 per una partita semplice, oppure tenere la tensione."
+      ],
+      "black": [
+        "Sviluppare ...Nf6 e scegliere il momento per ...dxc4.",
+        "Portare l'alfiere fuori, in f5 o g4, quando è sicuro."
+      ],
+      "branches": [],
+      "mistakes": [
+        {
+          "title": "L'alfiere esce troppo presto",
+          "moves": "d4 d5 c4 c6 Nf3 Nf6 Nc3 Bf5 cxd5 cxd5 Qb3",
+          "ply": 8,
+          "text": "Con l'alfiere in f5 il pedone b7 resta indifeso: dopo il cambio in d5, 6. Qb3 attacca b7 e d5. È un'imprecisione, non un errore grave. Meglio 4...dxc4 o 4...e6."
+        }
+      ],
+      "source": "1._d4/1...d5/2._c4/2...c6"
     }
   ]
 }
