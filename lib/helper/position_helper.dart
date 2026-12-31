@@ -87,16 +87,33 @@ bool playSan(ch.Chess game, String san) {
   return false;
 }
 
-/// Posizioni attraversate da una partita, compresa quella iniziale.
+/// Posizioni attraversate da una partita, compresa quella di partenza.
 /// Lancia [FormatException] se una mossa non è legale.
-List<String> positionsOf(List<String> moves) {
-  final game = ch.Chess();
-  final keys = [initialPositionKey];
+List<String> positionsOf(
+  List<String> moves, {
+  String from = initialPositionKey,
+}) {
+  final game = ch.Chess.fromFEN(fenFromKey(from));
+  final keys = [from];
   for (final san in moves) {
     if (!playSan(game, san)) throw FormatException('Mossa non valida', san);
     keys.add(positionKey(game.fen));
   }
   return keys;
+}
+
+/// Le case cambiate fra due posizioni consecutive, da a8 (0) a h1 (63):
+/// partenza e arrivo del pezzo mosso, più la torre se è un arrocco.
+Set<int> changedSquares(String before, String after) {
+  String cells(String key) => key
+      .split(' ')[0]
+      .replaceAll('/', '')
+      .replaceAllMapped(RegExp(r'\d'), (m) => '.' * int.parse(m[0]!));
+  final a = cells(before), b = cells(after);
+  return {
+    for (var i = 0; i < 64; i++)
+      if (a[i] != b[i]) i,
+  };
 }
 
 /// Notazione della mossa legale che porta da una posizione a un'altra.
@@ -140,6 +157,17 @@ String? sanOfUci(String key, String uci) {
   }
   return null;
 }
+
+/// Mosse numerate una per una, a partire dalla semimossa [ply]:
+/// "3...Nf6", "4. e5".
+List<String> numberedFrom(int ply, List<String> moves) => [
+  for (var i = ply; i < ply + moves.length; i++)
+    i.isEven
+        ? '${i ~/ 2 + 1}. ${moves[i - ply]}'
+        : i == ply
+        ? '${i ~/ 2 + 1}...${moves[i - ply]}'
+        : moves[i - ply],
+];
 
 /// Mosse numerate: "1. e4 e5 2. Nf3".
 String numberedMoves(List<String> moves) => [

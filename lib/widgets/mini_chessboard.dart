@@ -1,3 +1,4 @@
+import 'package:chess_vectors_flutter/chess_vectors_flutter.dart';
 import 'package:flutter/material.dart';
 
 /// Una scacchiera minimal solo per visualizzare una posizione.
@@ -7,6 +8,7 @@ class MiniChessboard extends StatelessWidget {
   final double size;
   final Color? highlightColor;
   final bool flipped; // vista dal Nero
+  final Set<int> squares; // case accese, da a8 (0) a h1 (63)
 
   const MiniChessboard({
     super.key,
@@ -14,6 +16,7 @@ class MiniChessboard extends StatelessWidget {
     this.size = 60,
     this.highlightColor,
     this.flipped = false,
+    this.squares = const {},
   });
 
   @override
@@ -49,18 +52,13 @@ class MiniChessboard extends StatelessWidget {
               return Container(
                 width: squareSize,
                 height: squareSize,
-                color: isLightSquare ? Colors.brown[200] : Colors.brown[700],
-                child: piece != null
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 1),
-                        child: Center(
-                          child: Text(
-                            piece,
-                            style: TextStyle(fontSize: squareSize * 0.8),
-                          ),
-                        ),
-                      )
-                    : null,
+                color:
+                    squares.contains(
+                      flipped ? 63 - rank * 8 - file : rank * 8 + file,
+                    )
+                    ? (isLightSquare ? Colors.amber[300] : Colors.amber[700])
+                    : (isLightSquare ? Colors.brown[200] : Colors.brown[700]),
+                child: piece == null ? null : _piece(piece, squareSize),
               );
             }),
           );
@@ -69,37 +67,37 @@ class MiniChessboard extends StatelessWidget {
     );
   }
 
-  /// Converte il FEN in una matrice 8x8 di simboli (stringhe tipo ♙, ♜, …).
+  /// Converte il FEN in una matrice 8x8 di lettere, maiuscole per il Bianco.
   List<List<String?>> _fenToBoard(String fen) {
     final board = List.generate(8, (_) => List<String?>.filled(8, null));
     final rows = fen.split(' ')[0].split('/');
-
-    const pieceMap = {
-      'p': '♟',
-      'r': '♜',
-      'n': '♞',
-      'b': '♝',
-      'q': '♛',
-      'k': '♚',
-      'P': '♙',
-      'R': '♖',
-      'N': '♘',
-      'B': '♗',
-      'Q': '♕',
-      'K': '♔',
-    };
-
     for (int rank = 0; rank < 8; rank++) {
       int file = 0;
       for (final char in rows[rank].split('')) {
-        if (RegExp(r'[1-8]').hasMatch(char)) {
-          file += int.parse(char);
+        final empty = int.tryParse(char);
+        if (empty != null) {
+          file += empty;
         } else {
-          board[rank][file] = pieceMap[char];
-          file++;
+          board[rank][file++] = char;
         }
       }
     }
     return board;
   }
+
+  /// Gli stessi disegni della scacchiera grande.
+  static Widget _piece(String letter, double size) => switch (letter) {
+    'P' => WhitePawn(size: size),
+    'R' => WhiteRook(size: size),
+    'N' => WhiteKnight(size: size),
+    'B' => WhiteBishop(size: size),
+    'Q' => WhiteQueen(size: size),
+    'K' => WhiteKing(size: size),
+    'p' => BlackPawn(size: size),
+    'r' => BlackRook(size: size),
+    'n' => BlackKnight(size: size),
+    'b' => BlackBishop(size: size),
+    'q' => BlackQueen(size: size),
+    _ => BlackKing(size: size),
+  };
 }

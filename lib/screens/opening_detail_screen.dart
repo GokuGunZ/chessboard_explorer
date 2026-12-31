@@ -1,20 +1,26 @@
 import 'dart:math';
 
+import 'package:chessboard_explorer/helper/opening_explorer.dart';
+import 'package:chessboard_explorer/helper/opening_theory.dart';
 import 'package:chessboard_explorer/helper/position_helper.dart';
 import 'package:chessboard_explorer/helper/position_index.dart';
 import 'package:chessboard_explorer/helper/saved_openings.dart';
 import 'package:chessboard_explorer/helper/studied_games.dart';
 import 'package:chessboard_explorer/models/opening_book.dart';
 import 'package:chessboard_explorer/models/opening_sheet.dart';
+import 'package:chessboard_explorer/screens/opening_graph_screen.dart';
 import 'package:chessboard_explorer/widgets/imported_game_tile.dart';
+import 'package:chessboard_explorer/widgets/noted_games_view.dart';
+import 'package:chessboard_explorer/widgets/opening_board.dart';
 import 'package:chessboard_explorer/widgets/opening_sheet_view.dart';
 import 'package:chessboard_explorer/widgets/result_bar.dart';
 import 'package:chessboard_explorer/widgets/review_view.dart';
+import 'package:chessboard_explorer/widgets/variation_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart';
 
-/// Un'apertura o una variante: scacchiera da esplorare, scheda di studio,
-/// varianti e partite giocate.
+/// Le aperture da esplorare: la scacchiera decide titolo, scheda di studio,
+/// varianti e partite, in avanti e indietro.
 class OpeningDetailScreen extends StatefulWidget {
   final OpeningBook book;
   final Opening opening;
@@ -31,236 +37,398 @@ class OpeningDetailScreen extends StatefulWidget {
   State<OpeningDetailScreen> createState() => _OpeningDetailScreenState();
 }
 
-class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
-  Opening get _opening => widget.opening;
+class _OpeningDetailScreenState extends State<OpeningDetailScreen>
+    with TickerProviderStateMixin {
   OpeningBook get _book => widget.book;
   StudiedGames? get _games => widget.games;
+  Opening? get _opening => _explorer.opening;
 
-  late final _sheet = _book.sheetOf(_opening);
-  late final _baseMoves = _book.movesOf(_opening);
-  late final _variations = _sortedVariations();
-  late final _otherFamilies = _book.familiesFrom(_opening);
+  late final _explorer = OpeningExplorer(
+    _book,
+    widget.opening,
+    games: widget.games,
+  )..addListener(_onExplored);
+  late final _board = ChessBoardController.fromFEN(fenFromKey(_explorer.key));
 
-  // La linea sulla scacchiera: _keys ha un elemento in più di _moves
-  late List<String> _moves = _baseMoves;
-  late List<String> _keys = positionsOf(_moves);
-  late int _current = _moves.length;
-  late final _board = ChessBoardController.fromFEN(fenFromKey(_keys.last));
+  late final List<String> _tabNames = [
+    'Studio',
+    'Varianti',
+    'Partite note',
+    if (widget.games != null) ...['Giocate', 'Da rivedere'],
+  ];
+  late final _tabs = TabController(
+    length: _tabNames.length,
+    initialIndex: _book.sheetOf(widget.opening) == null ? 1 : 0,
+    vsync: this,
+  )..addListener(_onTab);
 
-  late bool _fromBlack = _opening.family.name.contains('Defense');
+  late bool _fromBlack = widget.opening.family.name.contains('Defense');
   bool _onlyPlayed = false;
-  bool? _saved;
+  bool _failed = false;
+  Set<String>? _saved;
+
+  // La revisione rilegge tutte le partite: si aggiorna solo quando si guarda
+  Opening? _reviewed;
+
+  // La card scelta che diventa il titolo
+  final _titleKey = GlobalKey();
+  late final _flight = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+  OverlayEntry? _flying;
+  List<String> _flightPath = const []; // posizioni da far vedere nel mentre
 
   @override
   void initState() {
     super.initState();
+    _flight.addListener(_onFlight);
     loadSavedOpenings().then((names) {
-      if (mounted) setState(() => _saved = names.contains(_opening.name));
+      if (mounted) setState(() => _saved = names);
     });
+    _loadTheory();
+  }
+
+  Future<void> _loadTheory() async {
+    try {
+      final theory = await OpeningTheory.load(_book);
+      if (mounted) _explorer.theory = theory;
+    } catch (e) {
+      debugPrint('Errore nelle varianti: $e');
+      if (mounted) setState(() => _failed = true);
+    }
   }
 
   @override
   void dispose() {
+    _flying?.remove();
+    _flight.dispose();
+    _tabs.dispose();
+    _explorer.dispose();
     _board.dispose();
     super.dispose();
   }
 
-  /// Prima le varianti giocate, poi quelle che si decidono prima.
-  List<Opening> _sortedVariations() {
-    int played(Opening o) => _games?.countIn(o) ?? 0;
-    return [..._opening.children]..sort((a, b) {
-      final byPlayed = played(b).compareTo(played(a));
-      if (byPlayed != 0) return byPlayed;
-      final byLength = a.moves.length.compareTo(b.moves.length);
-      return byLength != 0 ? byLength : a.name.compareTo(b.name);
+  void _onTab() {
+    if (_tabNames[_tabs.index] == 'Da rivedere' && _reviewed != _opening) {
+      setState(() => _reviewed = _opening);
+    }
+  }
+
+  void _onExplored() {
+    if (_flying == null) _board.loadFen(fenFromKey(_explorer.key));
+    _onTab();
+    setState(() {});
+  }
+
+  void _onFlight() {
+    // Le mosse della variante si vedono una alla volta
+    final step = (_flight.value * _flightPath.length).floor();
+    if (step < _flightPath.length) {
+      final fen = fenFromKey(_flightPath[step]);
+      if (positionKey(_board.getFen()) != _flightPath[step]) {
+        _board.loadFen(fen);
+      }
+    }
+  }
+
+  void _endFlight() {
+    if (_flying == null) return;
+    _flying!.remove();
+    _flying = null;
+    _board.loadFen(fenFromKey(_explorer.key));
+    setState(() {});
+  }
+
+  /// Gioca la variante: la card vola a prendere il posto del titolo.
+  void _choose(Variation variation, BuildContext card) {
+    if (_flying != null) return;
+    Rect rectOf(BuildContext context) {
+      final box = context.findRenderObject()! as RenderBox;
+      return box.localToGlobal(Offset.zero) & box.size;
+    }
+
+    final from = rectOf(card);
+    final to = rectOf(_titleKey.currentContext!);
+    final colors = Theme.of(context).colorScheme;
+    final name = variation.opening!.shortName;
+    _flightPath = variation.keys;
+    _flying = OverlayEntry(
+      builder: (_) => AnimatedBuilder(
+        animation: _flight,
+        builder: (_, _) {
+          final t = Curves.easeInOutCubic.transform(_flight.value);
+          return Positioned.fromRect(
+            rect: Rect.lerp(from, to, t)!,
+            child: IgnorePointer(
+              child: Material(
+                color: colors.primaryContainer.withValues(alpha: 1 - t),
+                borderRadius: BorderRadius.circular(12 * (1 - t)),
+                clipBehavior: Clip.antiAlias,
+                child: Align(
+                  alignment: Alignment.lerp(
+                    Alignment.topLeft,
+                    Alignment.centerLeft,
+                    t,
+                  )!,
+                  child: Padding(
+                    padding: EdgeInsets.all(6 * (1 - t)),
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 14 + 4 * t,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    Overlay.of(context).insert(_flying!);
+    _explorer.follow(variation);
+    _flight.forward(from: 0).then((_) {
+      if (mounted) _endFlight();
     });
   }
 
-  Future<void> _toggleSaved() async {
-    final saved = !_saved!;
-    setState(() => _saved = saved);
-    await setOpeningSaved(_opening.name, saved);
+  Future<void> _toggleSaved(Opening opening) async {
+    final saved = !_saved!.contains(opening.name);
+    setState(() {
+      saved ? _saved!.add(opening.name) : _saved!.remove(opening.name);
+    });
+    await setOpeningSaved(opening.name, saved);
   }
 
-  void _open(Opening opening) => Navigator.of(context).push(
+  void _openGraph() => Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) =>
-          OpeningDetailScreen(book: _book, opening: opening, games: _games),
+          OpeningGraphScreen(explorer: _explorer, flipped: _fromBlack),
     ),
   );
 
-  void _goTo(int index) {
-    setState(() => _current = index);
-    _board.loadFen(fenFromKey(_keys[index]));
-  }
-
-  void _showLine(List<String> moves, int ply) {
-    _moves = moves;
-    _keys = positionsOf(moves);
-    _goTo(ply);
-  }
-
-  /// Mossa fatta trascinando un pezzo: continua la linea o ne inizia un'altra.
-  void _onBoardMove() {
-    final key = positionKey(_board.getFen());
-    if (_current < _moves.length && _keys[_current + 1] == key) {
-      return _goTo(_current + 1);
-    }
-    final san = sanBetween(_keys[_current], key);
-    if (san == null) return;
-    _moves = [..._moves.take(_current), san];
-    _keys = [..._keys.take(_current + 1), key];
-    _goTo(_moves.length);
-  }
-
-  Widget _navigation() {
-    final played = numberedMoves(_moves.take(_current).toList());
-    final whole = numberedMoves(_moves);
-    return Row(
-      children: [
-        IconButton(
-          tooltip: 'Posizione iniziale',
-          icon: const Icon(Icons.first_page),
-          onPressed: _current == 0 ? null : () => _goTo(0),
+  /// Il titolo: quello nuovo scende al suo posto, quello vecchio se ne va.
+  Widget _title() {
+    final opening = _opening;
+    final subtitle = opening == null
+        ? null
+        : opening.parent?.name ?? italianNames[opening.name];
+    return ClipRect(
+      key: _titleKey,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 450),
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.centerLeft,
+          children: [...previous, ?current],
         ),
-        IconButton(
-          tooltip: 'Mossa precedente',
-          icon: const Icon(Icons.chevron_left),
-          onPressed: _current == 0 ? null : () => _goTo(_current - 1),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween(
+              begin: const Offset(0, -1),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
         ),
-        IconButton(
-          tooltip: 'Mossa successiva',
-          icon: const Icon(Icons.chevron_right),
-          onPressed: _current == _moves.length
-              ? null
-              : () => _goTo(_current + 1),
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: played,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+        child: SizedBox(
+          key: ValueKey(opening?.name),
+          width: double.infinity,
+          // Finché la card è in volo il titolo nuovo è lei
+          child: Opacity(
+            opacity: _flying == null ? 1 : 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  opening?.shortName ?? 'Posizione iniziale',
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 18),
+                ),
+                if (subtitle != null)
+                  Text(
+                    subtitle,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
                   ),
-                  TextSpan(
-                    text: whole.substring(played.length),
-                    style: TextStyle(color: Theme.of(context).disabledColor),
-                  ),
-                ],
-              ),
+              ],
             ),
           ),
         ),
-        IconButton(
-          tooltip: 'Gira la scacchiera',
-          icon: const Icon(Icons.swap_vert),
-          onPressed: () => setState(() => _fromBlack = !_fromBlack),
-        ),
-      ],
-    );
-  }
-
-  /// Il nome della posizione sulla scacchiera, se non è quella della pagina.
-  Widget _recognized() {
-    final found = _book.recognize(_keys.sublist(0, _current + 1));
-    final elsewhere = found != null && found != _opening;
-    return SizedBox(
-      height: 40,
-      child: Align(
-        child: elsewhere
-            ? TextButton(
-                onPressed: () => _open(found),
-                child: Text(
-                  'Sei in: ${found.name}',
-                  overflow: TextOverflow.ellipsis,
-                ),
-              )
-            : Text(
-                found == null
-                    ? 'Muovi i pezzi per riconoscere un\'apertura'
-                    : 'Muovi i pezzi per esplorare',
-                style: const TextStyle(fontSize: 12),
-              ),
       ),
     );
   }
 
-  Widget _title(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
-
-  Widget _openingTile(Opening opening, {required bool isVariation}) {
-    final results = _games?.resultsIn(opening);
-    final moves = _book.movesOf(opening);
-    return ListTile(
-      title: Text(isVariation ? opening.shortName : opening.name),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  /// Mentre si guarda una linea della scheda dice quale, e come tornare.
+  Widget _lesson() {
+    final lesson = _explorer.lesson;
+    if (lesson == null) return const SizedBox(height: 8);
+    return Padding(
+      padding: const EdgeInsets.only(left: 16),
+      child: Row(
         children: [
-          Text(movesAfter(moves, _baseMoves)),
-          if (results != null && results.total > 0) ...[
-            const SizedBox(height: 4),
-            Text(scoreLabel(results)),
-            const SizedBox(height: 4),
-            ResultBar(results: results),
-          ],
+          Expanded(
+            child: Text(
+              'Stai guardando: $lesson',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          TextButton(
+            onPressed: _explorer.closeLesson,
+            child: const Text('Chiudi'),
+          ),
         ],
       ),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => _open(opening),
+    );
+  }
+
+  Widget _studyTab() {
+    final opening = _opening;
+    if (opening == null) {
+      return const Center(child: Text('Scegli una prima mossa in Varianti'));
+    }
+    final sheet = _book.sheetOf(opening);
+    if (sheet != null) {
+      return OpeningSheetView(
+        key: ValueKey(opening.name),
+        sheet: sheet,
+        book: _book,
+        games: _games,
+        onOpen: _explorer.open,
+        onShowLine: (SheetLine line) =>
+            _explorer.study(line.title, line.moves, line.ply),
+      );
+    }
+    Opening? parent = opening.parent;
+    while (parent != null && _book.sheetOf(parent) == null) {
+      parent = parent.parent;
+    }
+    final studied = parent;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Questa variante non ha ancora una scheda di studio.'),
+          if (studied != null)
+            TextButton(
+              onPressed: () => _explorer.open(studied),
+              child: Text('Vai alla scheda di ${studied.name}'),
+            ),
+        ],
+      ),
     );
   }
 
   Widget _variationsTab() {
-    bool played(Opening o) => (_games?.countIn(o) ?? 0) > 0;
-    final playedCount = _variations.where(played).length;
-    final variations = _onlyPlayed
-        ? _variations.where(played).toList()
-        : _variations;
-    final families = _onlyPlayed
-        ? _otherFamilies.where(played).toList()
-        : _otherFamilies;
-    if (_variations.isEmpty && _otherFamilies.isEmpty) {
+    if (_failed) {
+      return const Center(child: Text('Impossibile leggere le varianti'));
+    }
+    if (!_explorer.isReady) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    bool played(Variation v) => (_games?.countIn(v.opening!) ?? 0) > 0;
+    final all = _explorer.variationsAt(_explorer.current);
+    final playedCount =
+        all.where(played).length +
+        _explorer.earlierVariations.where(played).length;
+    final filtered = _onlyPlayed && playedCount > 0;
+    final shown = filtered ? all.where(played).toList() : all;
+    final earlier = _explorer.earlierVariations
+        .where((v) => !filtered || played(v))
+        .toList();
+    final active = _explorer.activeVariation;
+    if (all.isEmpty && earlier.isEmpty) {
       return const Center(child: Text('Nessun\'altra variante con un nome'));
     }
-    final header = [
-      if (playedCount > 0)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Wrap(
-            spacing: 8,
-            children: [
-              ChoiceChip(
-                label: Text('Tutte (${_variations.length})'),
-                selected: !_onlyPlayed,
-                onSelected: (_) => setState(() => _onlyPlayed = false),
-              ),
-              ChoiceChip(
-                label: Text('Giocate ($playedCount)'),
-                selected: _onlyPlayed,
-                onSelected: (_) => setState(() => _onlyPlayed = true),
-              ),
-            ],
+    return LayoutBuilder(
+      builder: (_, constraints) {
+        // Due colonne: margini di 12 e 8 in mezzo, 6 dentro la card
+        final board = (constraints.maxWidth - 12 * 2 - 8) / 2 - 12 - 4;
+        Widget card(Variation v) => Builder(
+          builder: (context) => VariationCard(
+            variation: v,
+            boardSize: board,
+            flipped: _fromBlack,
+            highlighted: v.opening == active,
+            results: _games?.resultsIn(v.opening!),
+            onTap: () => _choose(v, context),
           ),
-        ),
-    ];
-    return ListView(
-      children: [
-        ...header,
-        for (final o in variations) _openingTile(o, isVariation: true),
-        if (families.isNotEmpty) _title('Altre aperture che nascono da qui'),
-        for (final o in families) _openingTile(o, isVariation: false),
-      ],
+        );
+        final rows = <List<Variation>?>[
+          for (var i = 0; i < shown.length; i += 2)
+            shown.skip(i).take(2).toList(),
+          if (earlier.isNotEmpty) null, // il titolo
+          for (var i = 0; i < earlier.length; i += 2)
+            earlier.skip(i).take(2).toList(),
+        ];
+        return ListView.builder(
+          // In un'altra posizione si riparte dall'alto
+          key: PageStorageKey((_explorer.key, filtered)),
+          padding: const EdgeInsets.all(12),
+          itemCount: 1 + rows.length,
+          itemBuilder: (_, i) {
+            if (i == 0) {
+              return playedCount == 0
+                  ? const SizedBox.shrink()
+                  : Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: Text(
+                            'Tutte (${all.length + _explorer.earlierVariations.length})',
+                          ),
+                          selected: !filtered,
+                          onSelected: (_) =>
+                              setState(() => _onlyPlayed = false),
+                        ),
+                        ChoiceChip(
+                          label: Text('Giocate ($playedCount)'),
+                          selected: filtered,
+                          onSelected: (_) => setState(() => _onlyPlayed = true),
+                        ),
+                      ],
+                    );
+            }
+            final row = rows[i - 1];
+            if (row == null) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(
+                  'Varianti che si decidono prima',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              );
+            }
+            return Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: card(row.first)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: row.length > 1
+                        ? card(row.last)
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
-  Widget _gamesTab(StudiedGames studied) {
-    final white = studied.gamesIn(_opening, asWhite: true);
-    final black = studied.gamesIn(_opening, asWhite: false);
+  Widget _gamesTab(StudiedGames studied, Opening opening) {
+    final white = studied.gamesIn(opening, asWhite: true);
+    final black = studied.gamesIn(opening, asWhite: false);
     final games = [...white, ...black]
       ..sort((a, b) => b.playedAt.compareTo(a.playedAt));
     if (games.isEmpty) {
@@ -278,7 +446,6 @@ class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
             ),
             subtitle: ResultBar(results: ResultCount.of(list)),
           ),
-      _title('Partite'),
     ];
     return ListView.builder(
       itemCount: header.length + games.length,
@@ -287,73 +454,64 @@ class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
           : ImportedGameTile(
               game: games[i - header.length],
               studied: studied,
-              startKey: _opening.main.key,
+              startKey: opening.main.key,
             ),
     );
+  }
+
+  Widget _tab(String name) {
+    final opening = _opening;
+    final games = _games;
+    final reviewed = _reviewed;
+    return switch (name) {
+      'Studio' => _studyTab(),
+      'Varianti' => _variationsTab(),
+      'Partite note' => NotedGamesView(
+        book: _book,
+        opening: opening,
+        position: _explorer.key,
+      ),
+      'Giocate' when opening != null => _gamesTab(games!, opening),
+      'Da rivedere' when reviewed != null => ReviewView(
+        key: ValueKey(reviewed.name),
+        studied: games!,
+        opening: reviewed,
+        colors: const [true, false],
+        onOpen: (moves) => _explorer.study(
+          numberedFrom(moves.length - 1, [moves.last]).single,
+          moves,
+          moves.length,
+        ),
+      ),
+      _ => const Center(child: Text('Scegli prima un\'apertura')),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
-    final sheet = _sheet;
-    final games = _games;
-    final saved = _saved;
-    final parent = _opening.parent;
-    final italian = italianNames[_opening.name];
-    final tabs = [
-      if (sheet != null)
-        (
-          'Studio',
-          OpeningSheetView(
-            sheet: sheet,
-            book: _book,
-            games: games,
-            onOpen: _open,
-            onShowLine: (SheetLine line) => _showLine(line.moves, line.ply),
-          ),
-        ),
-      ('Varianti', _variationsTab()),
-      if (games != null) ...[
-        ('Partite', _gamesTab(games)),
-        (
-          'Da rivedere',
-          ReviewView(
-            studied: games,
-            opening: _opening,
-            colors: const [true, false],
-            onOpen: (moves) => _showLine(moves, moves.length),
-          ),
-        ),
-      ],
-    ];
-    return DefaultTabController(
-      length: tabs.length,
+    final opening = _opening;
+    final saved = _saved?.contains(opening?.name) ?? false;
+    return PopScope(
+      canPop: !_explorer.canGoBack,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _explorer.goBack();
+      },
       child: Scaffold(
         appBar: AppBar(
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_opening.shortName, style: const TextStyle(fontSize: 18)),
-              if (parent != null || italian != null)
-                Text(
-                  parent?.name ?? italian!,
-                  style: const TextStyle(fontSize: 12),
-                ),
-            ],
-          ),
+          title: _title(),
           actions: [
-            if (parent != null)
-              IconButton(
-                tooltip: 'Vai a ${parent.name}',
-                icon: const Icon(Icons.account_tree_outlined),
-                onPressed: () => _open(parent),
-              ),
             IconButton(
-              tooltip: saved == true ? 'Togli dalle salvate' : 'Salva',
-              icon: Icon(
-                saved == true ? Icons.bookmark : Icons.bookmark_border,
-              ),
-              onPressed: saved == null ? null : _toggleSaved,
+              tooltip: 'Grafo',
+              icon: const Icon(Icons.account_tree_outlined),
+              onPressed: _openGraph,
+            ),
+            IconButton(
+              tooltip: saved ? 'Togli dalle salvate' : 'Salva',
+              icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
+              onPressed: _saved == null || opening == null
+                  ? null
+                  : () => _toggleSaved(opening),
             ),
           ],
         ),
@@ -365,16 +523,25 @@ class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
               boardOrientation: _fromBlack
                   ? PlayerColor.black
                   : PlayerColor.white,
-              onMove: _onBoardMove,
+              onMove: () => _explorer.playTo(positionKey(_board.getFen())),
             ),
-            _navigation(),
-            _recognized(),
+            ExplorerNavigation(
+              explorer: _explorer,
+              onFlip: () => setState(() => _fromBlack = !_fromBlack),
+            ),
+            _lesson(),
             TabBar(
-              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-              tabs: [for (final (label, _) in tabs) Tab(text: label)],
+              controller: _tabs,
+              isScrollable: true,
+              tabAlignment: TabAlignment.center,
+              labelPadding: const EdgeInsets.symmetric(horizontal: 9),
+              tabs: [for (final name in _tabNames) Tab(text: name)],
             ),
             Expanded(
-              child: TabBarView(children: [for (final (_, view) in tabs) view]),
+              child: TabBarView(
+                controller: _tabs,
+                children: [for (final name in _tabNames) _tab(name)],
+              ),
             ),
           ],
         ),

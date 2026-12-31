@@ -118,7 +118,7 @@ class OpeningSheetView extends StatelessWidget {
           for (final item in sheet.mistakes) line(item),
         ],
         if (sheet.games.isNotEmpty) ...[
-          title('Partita da vedere'),
+          title('Da rivedere sulla scacchiera'),
           for (final item in sheet.games) line(item),
         ],
         const Divider(height: 32),
