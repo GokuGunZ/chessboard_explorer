@@ -12,6 +12,7 @@ class ImportedGameScreen extends StatefulWidget {
   final ImportedGame game;
   final String username;
   final String opponent;
+  final String opening;
   final String startKey; // posizione da cui aprire la partita
 
   const ImportedGameScreen({
@@ -19,6 +20,7 @@ class ImportedGameScreen extends StatefulWidget {
     required this.game,
     required this.username,
     required this.opponent,
+    required this.opening,
     this.startKey = initialPositionKey,
   });
 
@@ -121,7 +123,7 @@ class _ImportedGameScreenState extends State<ImportedGameScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (game.opening.isNotEmpty) Text(game.opening),
+                  if (widget.opening.isNotEmpty) Text(widget.opening),
                   const SizedBox(height: 8),
                   Wrap(
                     children: [
