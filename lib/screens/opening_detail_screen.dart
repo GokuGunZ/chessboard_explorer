@@ -9,6 +9,7 @@ import 'package:chessboard_explorer/models/opening_sheet.dart';
 import 'package:chessboard_explorer/widgets/imported_game_tile.dart';
 import 'package:chessboard_explorer/widgets/opening_sheet_view.dart';
 import 'package:chessboard_explorer/widgets/result_bar.dart';
+import 'package:chessboard_explorer/widgets/review_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart';
 
@@ -93,10 +94,10 @@ class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
     _board.loadFen(fenFromKey(_keys[index]));
   }
 
-  void _showLine(SheetLine line) {
-    _moves = line.moves;
-    _keys = positionsOf(_moves);
-    _goTo(line.ply);
+  void _showLine(List<String> moves, int ply) {
+    _moves = moves;
+    _keys = positionsOf(moves);
+    _goTo(ply);
   }
 
   /// Mossa fatta trascinando un pezzo: continua la linea o ne inizia un'altra.
@@ -308,11 +309,22 @@ class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
             book: _book,
             games: games,
             onOpen: _open,
-            onShowLine: _showLine,
+            onShowLine: (SheetLine line) => _showLine(line.moves, line.ply),
           ),
         ),
       ('Varianti', _variationsTab()),
-      if (games != null) ('Partite', _gamesTab(games)),
+      if (games != null) ...[
+        ('Partite', _gamesTab(games)),
+        (
+          'Da rivedere',
+          ReviewView(
+            studied: games,
+            opening: _opening,
+            colors: const [true, false],
+            onOpen: (moves) => _showLine(moves, moves.length),
+          ),
+        ),
+      ],
     ];
     return DefaultTabController(
       length: tabs.length,
@@ -357,7 +369,10 @@ class _OpeningDetailScreenState extends State<OpeningDetailScreen> {
             ),
             _navigation(),
             _recognized(),
-            TabBar(tabs: [for (final (label, _) in tabs) Tab(text: label)]),
+            TabBar(
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              tabs: [for (final (label, _) in tabs) Tab(text: label)],
+            ),
             Expanded(
               child: TabBarView(children: [for (final (_, view) in tabs) view]),
             ),

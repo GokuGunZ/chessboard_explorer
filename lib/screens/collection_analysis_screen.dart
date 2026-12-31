@@ -10,6 +10,7 @@ import 'package:chessboard_explorer/widgets/imported_game_tile.dart';
 import 'package:chessboard_explorer/widgets/line_graph_view.dart';
 import 'package:chessboard_explorer/widgets/openings_view.dart';
 import 'package:chessboard_explorer/widgets/result_bar.dart';
+import 'package:chessboard_explorer/widgets/review_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chess_board/flutter_chess_board.dart';
 
@@ -27,7 +28,7 @@ class CollectionAnalysisScreen extends StatefulWidget {
 class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     with SingleTickerProviderStateMixin {
   final _board = ChessBoardController();
-  late final _tabs = TabController(length: 3, vsync: this);
+  late final _tabs = TabController(length: 4, vsync: this);
   StudiedGames? _games;
   bool _failed = false;
   bool _asWhite = true;
@@ -99,6 +100,13 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
     _backTo(0);
     _play(path);
     _tabs.animateTo(0);
+  }
+
+  void _openMoves(List<String> moves) {
+    final keys = positionsOf(moves);
+    _openLine([
+      for (var i = 0; i < moves.length; i++) (san: moves[i], key: keys[i + 1]),
+    ]);
   }
 
   void _study(Opening opening) => Navigator.of(context).push(
@@ -292,10 +300,12 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
         title: Text(c.isSinglePlayer ? c.username : 'Contro ${c.opponent}'),
         bottom: TabBar(
           controller: _tabs,
+          labelPadding: const EdgeInsets.symmetric(horizontal: 4),
           tabs: const [
             Tab(text: 'Posizione'),
             Tab(text: 'Aperture'),
             Tab(text: 'Grafo'),
+            Tab(text: 'Da rivedere'),
           ],
         ),
       ),
@@ -342,6 +352,12 @@ class _CollectionAnalysisScreenState extends State<CollectionAnalysisScreen>
                         onStudy: _study,
                       ),
                       _graphTab(studied.index(asWhite: _asWhite)),
+                      ReviewView(
+                        key: ValueKey(_asWhite),
+                        studied: studied,
+                        colors: [_asWhite],
+                        onOpen: _openMoves,
+                      ),
                     ],
                   ),
                 ),

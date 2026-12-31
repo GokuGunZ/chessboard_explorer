@@ -111,6 +111,36 @@ String? sanBetween(String fromKey, String toKey) {
   return null;
 }
 
+/// Mossa in notazione UCI come la scrive Lichess: l'arrocco è il re che va
+/// sulla propria torre, "e1h1".
+String _uci(ch.Move move) {
+  final from = move.fromAlgebraic;
+  if (move.flags & ch.Chess.BITS_KSIDE_CASTLE != 0) return '${from}h${from[1]}';
+  if (move.flags & ch.Chess.BITS_QSIDE_CASTLE != 0) return '${from}a${from[1]}';
+  return '$from${move.toAlgebraic}${move.promotion?.toLowerCase() ?? ''}';
+}
+
+/// La mossa legale che porta da una posizione a un'altra, in notazione UCI.
+String? uciBetween(String fromKey, String toKey) {
+  final game = ch.Chess.fromFEN(fenFromKey(fromKey));
+  for (final move in game.generate_moves()) {
+    game.make_move(move);
+    final reached = positionKey(game.fen) == toKey;
+    game.undo_move();
+    if (reached) return _uci(move);
+  }
+  return null;
+}
+
+/// Notazione SAN di una mossa UCI nella posizione data.
+String? sanOfUci(String key, String uci) {
+  final game = ch.Chess.fromFEN(fenFromKey(key));
+  for (final move in game.generate_moves()) {
+    if (_uci(move) == uci) return game.move_to_san(move);
+  }
+  return null;
+}
+
 /// Mosse numerate: "1. e4 e5 2. Nf3".
 String numberedMoves(List<String> moves) => [
   for (var i = 0; i < moves.length; i++)
