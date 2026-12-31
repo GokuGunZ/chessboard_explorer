@@ -4,33 +4,11 @@ import 'package:chessboard_explorer/helper/position_helper.dart';
 import 'package:chessboard_explorer/helper/position_index.dart';
 import 'package:chessboard_explorer/models/imported_game.dart';
 
-/// Famiglia di un'apertura: "Sicilian Defense Alapin Variation" →
-/// "Sicilian Defense".
-String openingFamily(String opening) {
-  final name = opening.replaceFirst(RegExp(r'^(Closed|Open) '), '');
-  final match = RegExp(
-    r'^.*?\b(Defense|Opening|Game|Gambit|Attack|System)\b',
-  ).firstMatch(name);
-  return match?[0] ?? (name.isEmpty ? 'Senza nome' : name);
-}
-
-/// Il nome più frequente fra le partite.
-String commonOpening(Iterable<ImportedGame> games) {
-  final counts = <String, int>{};
-  for (final game in games) {
-    if (game.opening.isEmpty) continue;
-    counts[game.opening] = (counts[game.opening] ?? 0) + 1;
-  }
-  if (counts.isEmpty) return '';
-  return counts.entries.reduce((a, b) => b.value > a.value ? b : a).key;
-}
-
 /// Un filone: la posizione fino a cui più partite restano insieme.
 class OpeningLine {
   final List<LineStep> path;
   final List<ImportedGame> games;
   late final results = ResultCount.of(games);
-  late final name = commonOpening(games);
 
   OpeningLine(this.path, this.games);
 }
@@ -73,10 +51,13 @@ class OpeningFamily {
   }
 }
 
-List<OpeningFamily> openingFamilies(PositionIndex index) {
+List<OpeningFamily> openingFamilies(
+  PositionIndex index,
+  String Function(ImportedGame) familyOf,
+) {
   final families = <String, OpeningFamily>{};
   for (final game in index.games) {
-    final name = openingFamily(game.opening);
+    final name = familyOf(game);
     families
         .putIfAbsent(name, () => OpeningFamily(name, index))
         .games

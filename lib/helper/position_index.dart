@@ -103,6 +103,15 @@ class PositionIndex {
 
   List<ImportedGame> gamesAt(String key) => _positions[key]?.games ?? const [];
 
+  /// Le partite che passano dalla posizione, con la semimossa a cui ci arrivano.
+  Iterable<(ImportedGame, int)> arrivalsAt(String key) sync* {
+    final position = _positions[key];
+    if (position == null) return;
+    for (var i = 0; i < position.games.length; i++) {
+      yield (position.games[i], position.plies[i]);
+    }
+  }
+
   /// Mosse giocate nella posizione, dalla più frequente.
   List<PlayedMove> movesAt(String key) =>
       [...?_positions[key]?.moves.values]
