@@ -6,7 +6,7 @@ import 'package:chessboard_explorer/screens/collection_analysis_screen.dart';
 import 'package:chessboard_explorer/widgets/result_bar.dart';
 import 'package:flutter/material.dart';
 
-/// Elenco delle raccolte importate, una per avversario.
+/// Elenco delle raccolte importate: contro una persona o di un giocatore.
 class GameCollectionsScreen extends StatefulWidget {
   final ChessComImporter? importer;
 
@@ -54,9 +54,9 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
     try {
       latest = await _importer.sync(
         start,
-        onMonth: (partial, done, total) async {
+        onMonth: (partial, month, games, done, total) async {
+          await saveMonth(partial, month, games);
           latest = partial;
-          await saveGameCollection(partial);
           if (!mounted) return false;
           setState(() {
             _running = partial;
@@ -66,12 +66,14 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
           return !_stop;
         },
       );
-      final added = latest.games.length - start.games.length;
+      final added = latest.total - start.total;
       message = _stop
           ? 'Importazione interrotta: partite nuove $added'
-          : latest.games.isEmpty
-          ? 'Nessuna partita trovata contro ${start.opponent}: '
-                'controlla i due nomi'
+          : latest.total == 0
+          ? start.isSinglePlayer
+                ? 'Nessuna partita trovata nel periodo scelto'
+                : 'Nessuna partita trovata contro ${start.opponent}: '
+                      'controlla i due nomi'
           : 'Partite nuove: $added';
     } on ImportException catch (e) {
       message = e.message;
@@ -81,8 +83,8 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
     }
 
     // Le raccolte vuote non servono: di solito il nome è sbagliato
-    if (latest.games.isEmpty) {
-      await deleteGameCollection(latest.id);
+    if (latest.total == 0) {
+      await deleteGameCollection(latest);
     } else {
       await saveGameCollection(latest);
     }
@@ -97,12 +99,20 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
   Future<void> _askImport() async {
     final request = await showDialog<GameCollection>(
       context: context,
-      builder: (_) =>
-          _ImportDialog(username: _collections?.firstOrNull?.username ?? ''),
+      builder: (_) => _ImportDialog(
+        username:
+            _collections
+                ?.where((c) => !c.isSinglePlayer)
+                .firstOrNull
+                ?.username ??
+            '',
+        monthsAgo: _importer.monthsAgo,
+      ),
     );
     if (request == null) return;
     // Se la raccolta esiste già la si aggiorna
-    await _sync(await loadGameCollection(request.id) ?? request);
+    final existing = await loadGameCollection(request.id);
+    await _sync(existing?.extendedTo(request.fromMonth) ?? request);
   }
 
   Future<void> _askDelete(GameCollection collection) async {
@@ -111,7 +121,7 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Eliminare la raccolta?'),
         content: Text(
-          '${collection.games.length} partite contro ${collection.opponent}. '
+          '${collection.title}, ${collection.total} in tutto. '
           'Potrai importarle di nuovo da Chess.com.',
         ),
         actions: [
@@ -127,7 +137,7 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
       ),
     );
     if (confirmed != true) return;
-    await deleteGameCollection(collection.id);
+    await deleteGameCollection(collection);
     await _reload();
   }
 
@@ -138,7 +148,7 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Importo le partite contro ${running.opponent}'),
+          Text('Importo: ${running.title}'),
           const SizedBox(height: 12),
           LinearProgressIndicator(value: _total == 0 ? null : _done / _total),
           const SizedBox(height: 8),
@@ -149,7 +159,7 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
                   _total == 0
                       ? 'Contatto Chess.com'
                       : 'Mesi letti $_done di $_total, '
-                            'partite ${running.games.length}',
+                            'partite ${running.total}',
                 ),
               ),
               TextButton(
@@ -169,15 +179,21 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
   );
 
   Widget _tile(GameCollection collection) {
-    final results = ResultCount(collection.games);
+    final results = ResultCount(
+      collection.wins,
+      collection.draws,
+      collection.losses,
+    );
+    final from = collection.fromMonth?.split('/').reversed.join('/');
     final synced = collection.syncedAt;
     return ListTile(
-      title: Text('${collection.username} contro ${collection.opponent}'),
+      title: Text(collection.title),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${results.total} partite, ${synced == null ? 'importazione incompleta' : 'aggiornate il ${formatDate(synced)}'}',
+            '${results.total} partite${from == null ? '' : ' dal $from'}, '
+            '${synced == null ? 'importazione incompleta' : 'aggiornate il ${formatDate(synced)}'}',
           ),
           const SizedBox(height: 6),
           ResultBar(results: results),
@@ -229,8 +245,9 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
                   const Padding(
                     padding: EdgeInsets.all(32),
                     child: Text(
-                      'Importa le partite giocate su Chess.com contro una '
-                      'persona per vedere quali mosse funzionano meglio.',
+                      'Importa da Chess.com le tue partite contro una persona, '
+                      'o tutte quelle di un giocatore, per studiare aperture e '
+                      'risultati.',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -243,8 +260,9 @@ class _GameCollectionsScreenState extends State<GameCollectionsScreen> {
 
 class _ImportDialog extends StatefulWidget {
   final String username;
+  final String Function(int months) monthsAgo;
 
-  const _ImportDialog({required this.username});
+  const _ImportDialog({required this.username, required this.monthsAgo});
 
   @override
   State<_ImportDialog> createState() => _ImportDialogState();
@@ -254,11 +272,15 @@ class _ImportDialogState extends State<_ImportDialog> {
   final _form = GlobalKey<FormState>();
   late final _username = TextEditingController(text: widget.username);
   final _opponent = TextEditingController();
+  final _player = TextEditingController();
+  bool _single = false;
+  int _months = 12; // 0: tutte
 
   @override
   void dispose() {
     _username.dispose();
     _opponent.dispose();
+    _player.dispose();
     super.dispose();
   }
 
@@ -270,42 +292,87 @@ class _ImportDialogState extends State<_ImportDialog> {
   void _submit() {
     if (!_form.currentState!.validate()) return;
     Navigator.of(context).pop(
-      GameCollection(
-        username: _username.text.trim(),
-        opponent: _opponent.text.trim(),
-      ),
+      _single
+          ? GameCollection(
+              username: _player.text.trim(),
+              fromMonth: _months == 0 ? null : widget.monthsAgo(_months),
+            )
+          : GameCollection(
+              username: _username.text.trim(),
+              opponent: _opponent.text.trim(),
+            ),
     );
   }
+
+  Widget _nameField(
+    TextEditingController controller,
+    String label, {
+    String? Function(String?)? validator,
+    bool last = true,
+  }) => TextFormField(
+    key: ValueKey(label),
+    controller: controller,
+    autocorrect: false,
+    decoration: InputDecoration(labelText: label),
+    validator: validator ?? _validate,
+    textInputAction: last ? TextInputAction.done : TextInputAction.next,
+    onFieldSubmitted: last ? (_) => _submit() : null,
+  );
 
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Importa da Chess.com'),
+    scrollable: true,
     content: Form(
       key: _form,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextFormField(
-            controller: _username,
-            autocorrect: false,
-            decoration: const InputDecoration(labelText: 'Il tuo nome utente'),
-            validator: _validate,
-            textInputAction: TextInputAction.next,
-          ),
-          TextFormField(
-            controller: _opponent,
-            autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: "Nome utente dell'avversario",
+          RadioGroup<bool>(
+            groupValue: _single,
+            onChanged: (value) => setState(() => _single = value!),
+            child: const Column(
+              children: [
+                RadioListTile(
+                  value: false,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Le mie partite contro una persona'),
+                ),
+                RadioListTile(
+                  value: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Tutte le partite di un giocatore'),
+                ),
+              ],
             ),
-            validator: (value) =>
-                _validate(value) ??
-                (value!.trim().toLowerCase() ==
-                        _username.text.trim().toLowerCase()
-                    ? 'I due nomi sono uguali'
-                    : null),
-            onFieldSubmitted: (_) => _submit(),
           ),
+          if (_single) ...[
+            _nameField(_player, 'Nome utente del giocatore'),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              initialValue: _months,
+              decoration: const InputDecoration(labelText: 'Periodo'),
+              items: const [
+                DropdownMenuItem(value: 3, child: Text('Ultimi 3 mesi')),
+                DropdownMenuItem(value: 12, child: Text('Ultimi 12 mesi')),
+                DropdownMenuItem(value: 0, child: Text('Tutte')),
+              ],
+              onChanged: (value) => _months = value!,
+            ),
+          ] else ...[
+            _nameField(_username, 'Il tuo nome utente', last: false),
+            _nameField(
+              _opponent,
+              "Nome utente dell'avversario",
+              validator: (value) =>
+                  _validate(value) ??
+                  (value!.trim().toLowerCase() ==
+                          _username.text.trim().toLowerCase()
+                      ? 'I due nomi sono uguali'
+                      : null),
+            ),
+          ],
         ],
       ),
     ),

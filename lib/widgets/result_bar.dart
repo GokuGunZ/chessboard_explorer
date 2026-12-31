@@ -62,6 +62,19 @@ String resultLabel(GameResult result) => switch (result) {
 
 Color resultColor(GameResult result) => _colors[result]!;
 
+/// Verde se va meglio della media del giocatore, rosso se va peggio. Con poche
+/// partite resta vicino al grigio della media.
+Color scoreColor(ResultCount results, double average) =>
+    switch (results.weightedScore(average) - average) {
+      > 0.03 => _colors[GameResult.win]!,
+      < -0.03 => _colors[GameResult.loss]!,
+      _ => _colors[GameResult.draw]!,
+    };
+
+String scoreLabel(ResultCount results) =>
+    '${results.total} ${results.total == 1 ? 'partita' : 'partite'}, '
+    'punti ${(results.score * 100).round()}%';
+
 String formatDate(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/'
     '${d.month.toString().padLeft(2, '0')}/${d.year}';
